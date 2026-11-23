@@ -72,6 +72,9 @@ function Arc({ value }: { value: number }) {
   );
 }
 
+/** A faint shadow so white text stays readable on the bright daytime sky. */
+const SOFT_SHADOW = isLight ? {} : { textShadowColor: 'rgba(10,20,40,0.35)', textShadowRadius: 10, textShadowOffset: { width: 0, height: 1 } };
+
 const lc = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 export function TodayHero({ w }: { w: WellBeing }) {
@@ -116,8 +119,8 @@ export function TodayHero({ w }: { w: WellBeing }) {
             {tr('My day')}<Text style={{ color: w.logged ? statusColor(band(w.total)) : colors.ink }}>{'  ·  '}{word}</Text>
           </Text>
         </Pressable>
-        <Serif size={head.length > 20 ? 38 : 46} color={colors.ink} style={{ textAlign: 'center', marginTop: 14 }}>{head}</Serif>
-        <Text style={{ fontSize: 17, lineHeight: 26, color: colors.ink, textAlign: 'center', maxWidth: 330 }}>
+        <Serif size={head.length > 20 ? 38 : 46} color={colors.ink} style={{ textAlign: 'center', marginTop: 14, ...SOFT_SHADOW }}>{head}</Serif>
+        <Text style={{ fontSize: 17, lineHeight: 26, color: colors.ink, textAlign: 'center', maxWidth: 330, ...SOFT_SHADOW }}>
           {reason}{pts ? <Text style={{ color: colors.muted }}>{'  '}{tr('+{n} points', { n: pts })}</Text> : null}
         </Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
