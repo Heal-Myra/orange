@@ -9,7 +9,7 @@ import { useAuth } from '../lib/auth';
 import { todayISO } from '../lib/dates';
 import { habitsDue } from '../lib/habits';
 import { tr } from '../lib/i18n';
-import { nextStep } from '../lib/nextStep';
+import { nextStep, skipCounts } from '../lib/nextStep';
 import { band, type WellBeing } from '../lib/scoring';
 import { useHeal } from '../lib/store';
 import { useSkyHour } from '../lib/useSkyHour';
@@ -79,7 +79,7 @@ const lc = (t: string) => t.charAt(0).toLowerCase() + t.slice(1);
 
 export function TodayHero({ w }: { w: WellBeing }) {
   const { session } = useAuth();
-  const { day, date, profile } = useHeal();
+  const { day, date, profile, days, update } = useHeal();
   const { habits, tickHabit } = useTasks();
   const { width } = useWindowDimensions();
   const skyH = useSkyHour(); // the sky follows local sunrise and sunset (founder, 23 Nov 2026)
@@ -94,8 +94,9 @@ export function TodayHero({ w }: { w: WellBeing }) {
   const score = (t: 'body' | 'mind' | 'soul') => (w[t] ? w[t]!.total : null);
 
   // Myra's one thing: a habit due now first, else the step with the most to win at this hour (decision 0040).
-  const habit = isToday ? habitsDue(habits, day.habitsDone ?? [])[0] : undefined;
-  const step = isToday && !habit ? nextStep(day, profile, w, hour) : null;
+  const habit = isToday ? habitsDue(habits, day.habitsDone ?? []).filter(h => !(day.setAside ?? []).includes(`habit:${h.id}`))[0] : undefined;
+  const step = isToday && !habit ? nextStep(day, profile, w, hour, skipCounts(days, date)) : null;
+  const notToday = () => { const id = habit ? `habit:${habit.id}` : step?.id; if (id) update(d => { d.setAside = [...(d.setAside ?? []), id]; }); };
   const sentence = habit ? habit.title : step ? what(step.id) : isToday ? tr('a full day. Rest well.') : tr('A look back at this day. Tap the circles below to see each part.');
   const word = w.logged ? tr(band(w.total)) : tr('Fresh start');
   // Oura-like presentation (founder, 23 Nov 2026): the one thing to do is the big serif headline, Myra's reason below it.
@@ -135,6 +136,12 @@ export function TodayHero({ w }: { w: WellBeing }) {
             <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '600' }}>{tr('Ask Myra')}</Text>
           </Pressable>
         </View>
+        {/* Not today (founder, 4 Dec 2026): set this one aside; the next best appears and Myra learns what doesn't fit. */}
+        {habit || step ? (
+          <Pressable onPress={notToday} accessibilityRole="button" hitSlop={10} style={{ marginTop: 12 }}>
+            <Text style={{ color: colors.muted, fontSize: 14, textDecorationLine: 'underline' }}>{tr('Not today')}</Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

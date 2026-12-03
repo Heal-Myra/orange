@@ -1,5 +1,8 @@
 # Changelog
 
+## 4 Dec 2026 — Not today
+- Founder picked idea 1 of 4 Dec: a small "Not today" under Myra's one thing on Today sets it aside for the day and the next best appears; a suggestion set aside three or more times in two weeks counts half, so Myra learns what doesn't fit (`DayLog.setAside`, `skipCounts` in nextStep.ts).
+
 ## 4 Dec 2026 — A lighter morning sky
 - Founder (7:34 am, 23 Nov: "already quite bright here, the app is still dark"): the sky turns light blue about 45 minutes after local sunrise, with lighter morning, midday and afternoon blues and less dark veil; a faint shadow keeps the white words on Today readable.
 

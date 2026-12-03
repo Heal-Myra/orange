@@ -68,6 +68,8 @@ export interface ReflectedAction {
 
 export interface DayLog {
   date: string; // YYYY-MM-DD, local
+  /** Myra's suggestions set aside today with "Not today" (step ids, or habit:<id>); Myra learns from them (4 Dec 2026). */
+  setAside?: string[];
   /** Yesterday's phone activity, counted in this day's Mind score (founder, 27 Oct 2026). A copy kept in step by the app. */
   phoneFrom?: { date: string; media: MediaSession[]; noMedia?: boolean };
   fromDay?: import('./neosapien').FromDay; // NeoSapien suggestions for this day and what was said yes/no to (decision 0050)

@@ -53,3 +53,16 @@ describe("Myra's one recommendation", () => {
     expect(candidates(d, P, wellBeing(d, P), 15).find(x => x.card === 'wisdom')).toMatchObject({ id: 'wisdomLive', gain: 15 });
   });
 });
+
+describe('Not today (4 Dec 2026)', () => {
+  it('leaves out a step set aside today and halves one set aside three times in two weeks', async () => {
+    const { skipCounts } = await import('./nextStep');
+    const d = day();
+    expect(pick(d, 8)?.id).toBe('sleep');
+    d.setAside = ['sleep'];
+    expect(pick(d, 8)?.id).not.toBe('sleep');
+    const days: Record<string, ReturnType<typeof emptyDay>> = {};
+    for (const iso of ['2026-10-28', '2026-10-29', '2026-10-30']) days[iso] = { ...emptyDay(iso), setAside: ['meditation'] };
+    expect(skipCounts(days, '2026-10-31')).toEqual({ meditation: 3 });
+  });
+});

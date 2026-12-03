@@ -76,11 +76,24 @@ export function candidates(d: DayLog, P: Profile, w: WellBeing, hour: number): S
   return out;
 }
 
-/** The one step: the most points to win, with steps that suit this hour counting half again. */
-export function nextStep(d: DayLog, P: Profile, w: WellBeing, hour: number): Step | null {
+/** "Not today" (founder, 4 Dec 2026): how often each suggestion was set aside in the 14 days before `date`. */
+export function skipCounts(days: Record<string, DayLog | undefined>, date: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  const [y, m, dd] = date.split('-').map(Number);
+  for (let k = 1; k <= 14; k++) {
+    const t = new Date(y, m - 1, dd - k);
+    const iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+    for (const id of days[iso]?.setAside ?? []) out[id] = (out[id] ?? 0) + 1;
+  }
+  return out;
+}
+
+/** The one step: the most points to win, with steps that suit this hour counting half again. A step set aside today
+ *  is left out; one set aside three or more times in two weeks counts half, so Myra learns what doesn't fit. */
+export function nextStep(d: DayLog, P: Profile, w: WellBeing, hour: number, skips: Record<string, number> = {}): Step | null {
   const pref = preferred(hour);
-  const all = candidates(d, P, w, hour);
+  const all = candidates(d, P, w, hour).filter(x => !(d.setAside ?? []).includes(x.id));
   if (!all.length) return null;
-  const weight = (x: Step) => x.gain * (pref.includes(x.id) ? 1.5 : 1);
+  const weight = (x: Step) => x.gain * (pref.includes(x.id) ? 1.5 : 1) * ((skips[x.id] ?? 0) >= 3 ? 0.5 : 1);
   return all.reduce((best, x) => (weight(x) > weight(best) ? x : best));
 }
