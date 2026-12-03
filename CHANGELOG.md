@@ -1,5 +1,8 @@
 # Changelog
 
+## 4 Dec 2026 — A lighter morning sky
+- Founder (7:34 am, 23 Nov: "already quite bright here, the app is still dark"): the sky turns light blue about 45 minutes after local sunrise, with lighter morning, midday and afternoon blues and less dark veil; a faint shadow keeps the white words on Today readable.
+
 ## 26 Nov 2026 — A forgotten photo is not a fast
 - Founder: his fast began after last night's dinner, but the dinner was not snapped, so "I'm fasting today" counted back across days and showed 79 h. A long fast now carries only through days ticked "I'm fasting today"; an old start saved by the earlier rule is dropped, and the fast counts from the usual last meal last night (About you, else 9 pm).
 
