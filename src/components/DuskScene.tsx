@@ -13,10 +13,11 @@ const KEYS: Key[] = [
   { h: 0, sky: ['#10142A', '#1A2038', '#283050', '#3A385A'], glow: '#DCE3FF', veil: 0.28, clouds: 0, stars: 1 },
   { h: 4.8, sky: ['#141A34', '#232A48', '#38405E', '#4E4A68'], glow: '#DCE3FF', veil: 0.28, clouds: 0, stars: 0.8 },
   { h: 6.2, sky: ['#34406A', '#6E7298', '#D29884', '#F0C49C'], glow: '#FFD3A0', veil: 0.2, clouds: 0.15, stars: 0 },
-  { h: 8, sky: ['#2C5B85', '#4F7DA6', '#86A8C4', '#BCD0DC'],  // Oura's morning blue (founder, 23 Nov 2026)
-    glow: '#FFF1D6', veil: 0.14, clouds: 0.5, stars: 0 },
-  { h: 12.5, sky: ['#336A9C', '#5A8EBE', '#9CC0DC', '#D8E7F0'], glow: '#FFF8E6', veil: 0.14, clouds: 0.45, stars: 0 },
-  { h: 16, sky: ['#335E8C', '#6584AE', '#B2B6C8', '#E6CFB4'], glow: '#FFE2B8', veil: 0.16, clouds: 0.3, stars: 0 },
+  // Bright soon after sunrise (founder, 23 Nov 2026, 7:34 am: "already quite bright here, the app is still dark").
+  { h: 7, sky: ['#3B75A4', '#679AC4', '#A2C6DF', '#D6E6F0'],  // Oura's morning blue, lighter
+    glow: '#FFF1D6', veil: 0.06, clouds: 0.5, stars: 0 },
+  { h: 12.5, sky: ['#4382B6', '#72A6CF', '#AED0E8', '#E4EFF6'], glow: '#FFF8E6', veil: 0.05, clouds: 0.45, stars: 0 },
+  { h: 16, sky: ['#3C6F9E', '#6F95BD', '#B8C4D4', '#EAD8BE'], glow: '#FFE2B8', veil: 0.08, clouds: 0.3, stars: 0 },
   { h: 18, sky: ['#262A42', '#4E4664', '#93626A', '#D08A5E'], glow: '#FFB37A', veil: 0.24, clouds: 0.1, stars: 0 },
   { h: 19.6, sky: ['#1A1F3C', '#2F3356', '#564868', '#74586A'], glow: '#F2A27A', veil: 0.28, clouds: 0, stars: 0.4 },
   { h: 21, sky: ['#10142A', '#1A2038', '#283050', '#3A385A'], glow: '#DCE3FF', veil: 0.28, clouds: 0, stars: 1 },
