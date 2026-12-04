@@ -41,6 +41,13 @@ Learning earns 25 %, living it during the day earns 75 % (founder, 26 Oct 2026).
 
 Founder's split, 25 Oct 2026; Gratitude journal from 27 Oct 2026 (days before keep four gratitudes 7.5 each and the old Love card: whom 12, myself 12, done 6).
 
+## Food from 4 Dec 2026: no photo is not punished (founder; decision 0069)
+- **With a photo (any meal logged):** Food = 10 for the effort + the day's food scored out of 30 (the earlier 40-point food score × 30/40: fasting hours, dinner time, meals, minus the carb/fat penalty).
+- **No photo and no fast:** Food = the recency-weighted average food score (out of 30) of the last 30 days with photos; weight 0.5^(days ago / 10), so a day ten days back counts half as much as yesterday. No effort points. Before any photo: 15 of 30.
+- **Declared fast** ("I'm fasting today", only water, black tea or coffee): 40, as before.
+- The Food card shows "No photo today: Food uses your recent average. A photo adds 10 for the effort." and the days logged out of the last 7.
+- Code: `FOOD_V4_FROM`, `FOOD_EFFORT`, `foodRecall`, `pastFoodOf` in `src/lib/scoring.ts`; the store keeps the past days in step.
+
 ## Bands
 80+ Flourishing · 60+ Balanced · 40+ Finding your footing · below 40 Needs care (out of 100).
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 4 Dec 2026 — Food without a photo uses your recent average (decision 0069)
+- Founder: a day without a food photo is not punished. Food is then the recency-weighted average of your last 30 days with photos; with a photo it is 10 for the effort plus the food out of 30. A declared fast still scores full. The Food card says so and shows days logged out of 7.
+
 ## 4 Dec 2026 — Not today
 - Founder picked idea 1 of 4 Dec: a small "Not today" under Myra's one thing on Today sets it aside for the day and the next best appears; a suggestion set aside three or more times in two weeks counts half, so Myra learns what doesn't fit (`DayLog.setAside`, `skipCounts` in nextStep.ts).
 
