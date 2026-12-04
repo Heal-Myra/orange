@@ -10,7 +10,7 @@ import { useHeal } from './store';
 import { shiftISO, todayISO } from './dates';
 import { supabase } from './supabase';
 import { FOCUS_MAX, defaultFocus, firstFreeDay, reschedule, sortOpen, type Area, type Task } from './taskPlan';
-import { habitTitle, type Habit, type Repeat } from './habits';
+import { activeHabit, habitTitle, linkDone, planHabit, promoteHabit, type Habit, type HabitLink, type Repeat } from './habits';
 
 export { AREAS, areaName, tasksForAI, type Area, type Task } from './taskPlan';
 
@@ -27,6 +27,8 @@ interface TasksState {
   add: (title: string, area: Area, due?: string) => string | undefined; // returns the day it went on (at most three a day per group)
   habits: Habit[];
   addHabit: (h: { title: string; area: Area; repeat: Repeat; at?: string; weekday?: number; dayOfMonth?: number }) => void;
+  /** A daily habit under the one-at-a-time rule (4 Dec 2026): starts now when none is running, else after it or in its place. */
+  planHabit: (h: { title: string; area: Area; repeat: Repeat; at?: string; link?: HabitLink }, mode?: 'after' | 'replace') => void;
   removeHabit: (id: string) => void;
   tickHabit: (id: string) => void; // done (or undone) today
   complete: (id: string) => void;
@@ -125,6 +127,16 @@ export function TasksProvider({ children }: { children: ReactNode }) {
     saveLocal({ tasks, focus: focusRec, habits: next });
   }, [profile, setProfile, saveLocal, tasks, focusRec]);
 
+  // One habit at a time (founder, 4 Dec 2026): the waiting habit starts when the current one has had its 21 days, and a
+  // habit made from a card ticks itself once that thing is done today.
+  useEffect(() => {
+    const promoted = promoteHabit(habits, today, new Date().toISOString());
+    if (promoted) { saveHabits(promoted); return; }
+    const h = activeHabit(habits, today);
+    if (h?.link && linkDone(h.link, days[today]) && !(days[today]?.habitsDone ?? []).includes(h.id))
+      updateOn(today, d => { d.habitsDone = [...(d.habitsDone ?? []), h.id]; });
+  }, [habits, days, today, saveHabits, updateOn]);
+
   const setFocus = useCallback((ids: string[]) => {
     const valid = ids.filter(id => tasks.some(t => t.id === id && !t.doneAt)).slice(0, FOCUS_MAX);
     const rec = { date: todayISO(), ids: valid };
@@ -173,6 +185,10 @@ export function TasksProvider({ children }: { children: ReactNode }) {
       addHabit: h => {
         const next = [...habitsRef.current, { ...h, title: habitTitle(h.title).slice(0, 200), id: newId(), createdAt: new Date().toISOString() }];
         saveHabits(next);
+      },
+      planHabit: (h, mode = 'after') => {
+        const fresh: Habit = { ...h, title: habitTitle(h.title).slice(0, 200), id: newId(), createdAt: new Date().toISOString() };
+        saveHabits(planHabit(habitsRef.current, fresh, today, mode));
       },
       removeHabit: id => saveHabits(habitsRef.current.filter(h => h.id !== id)),
       tickHabit: id => updateOn(today, d => {

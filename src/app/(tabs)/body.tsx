@@ -1,6 +1,7 @@
 // Body: one Food card (photo, speak, type; Type falls back to IFCT 2017 search without AI), then Sleep, then Movement (founder's priority).
 // Milestone 3 replaces typing steps and sleep with automatic HealthKit / Health Connect sync.
 
+import { MakeHabit } from '../../components/MakeHabit';
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -131,6 +132,7 @@ export default function Body() {
             <>{day.meals.map((m, i) => <MealRow key={`${i}-${m.name}`} m={m} i={i} />)}</>
           ) : null}
         </View>
+        <MakeHabit link="food" title={tr('Snap every meal')} />
         <MyraLine card="food" />
       </MealPhoto></Anchor>
 
@@ -198,6 +200,7 @@ export default function Body() {
         </Rows>
         </Expandable>
         <AirRow />
+        <MakeHabit link="movement" title={tr('15 minutes of brisk movement')} />
         <MyraLine card="movement" />
       </Card></Anchor>
 

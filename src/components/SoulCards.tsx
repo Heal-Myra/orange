@@ -1,6 +1,7 @@
 // Soul tab cards: Gita verse to study, thought of the day, gratitude, and one simple check for the eight practices.
 // Points (docs/scoring.md): gratitude 7.5 each up to four (30), Daily Wisdom 20 (founder, 25 Oct 2026).
 
+import { MakeHabit } from './MakeHabit';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { verseOfDay } from '../lib/gita';
@@ -64,6 +65,7 @@ export function VerseStudyCard() {
       <LivedBox key={date + 'lived'} value={so.verseLived ?? ''} rate={so.verseLivedRate} teaching={p?.english ?? p?.original ?? `${tr('Bhagavad Gita')} ${v.chapter}.${v.verse}: ${v.transliteration}`}
         onText={t => update(d => { d.soul = { ...d.soul, verseLived: t }; })} onRate={r => update(d => { d.soul = { ...d.soul, verseLivedRate: r }; })}
         placeholder={tr('e.g. I paused and took three breaths before replying in anger.')} />
+      <MakeHabit link="wisdom" title={tr('Read and live today\'s wisdom')} />
       <MyraLine card="wisdom" />
     </Card>
   );

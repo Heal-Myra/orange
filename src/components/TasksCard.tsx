@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { Share, Pressable, Text, TextInput, View } from 'react-native';
 import { shiftISO, todayISO } from '../lib/dates';
 import { AREAS, areaName, useTasks, type Area, type Task } from '../lib/tasks';
-import { FORMING_DAYS, forming, habitDay, habitsToday, readHabit, repeatName, timesDone, type Habit, type Repeat } from '../lib/habits';
+import { FORMING_DAYS, activeHabit, forming, habitDay, habitsToday, readHabit, repeatName, timesDone, type Habit, type Repeat } from '../lib/habits';
 import { DatePicker } from './DatePicker';
 import { loadOn, PER_AREA_DAY } from '../lib/taskPlan';
 import { colors } from '../theme';
@@ -142,7 +142,7 @@ const REPEATS: { id: Repeat | 'once'; label: string }[] = [
 
 function AddTask({ area }: { area: Area }) {
   const keep = useKeepVisible();
-  const { add, addHabit } = useTasks();
+  const { add, addHabit, planHabit, habits } = useTasks();
   const [title, setTitle] = useState('');
   const [days, setDays] = useState<number | null>(null);
   const [picked, setPicked] = useState<string | null>(null); // a date from the calendar
@@ -158,8 +158,11 @@ function AddTask({ area }: { area: Area }) {
       // A repeating to-do is a habit (founder, 23 Oct 2026): its own bar, and Myra shows it at its time.
       // Monthly (rent, EMI; founder, 7 Nov 2026): on the day picked, the day in the words ("5th"), or today's date.
       const dom = rep === 'monthly' ? (picked ? Number(picked.slice(8, 10)) : read.dayOfMonth ?? new Date().getDate()) : undefined;
-      addHabit({ title, area, repeat: rep, at: read.at, weekday: rep === 'weekly' ? read.weekday ?? new Date().getDay() : undefined, dayOfMonth: dom });
+      const running = activeHabit(habits, todayISO());
+      if (rep === 'daily' || rep === 'weekdays') planHabit({ title, area, repeat: rep, at: read.at }); // one habit at a time (4 Dec 2026)
+      else addHabit({ title, area, repeat: rep, at: read.at, weekday: rep === 'weekly' ? read.weekday ?? new Date().getDay() : undefined, dayOfMonth: dom });
       setNote(rep === 'monthly' ? tr('Added: every month on day {d}{at}. Myra reminds you that morning.', { d: dom ?? 1, at: read.at ? ` · ${read.at}` : '' })
+        : running && (rep === 'daily' || rep === 'weekdays') ? tr('Saved as your next habit, after “{t}”.', { t: running.title })
         : tr('Added: it comes back every day{at}. 21 days to make it stick.', { at: read.at ? ` · ${read.at}` : '' }));
     } else {
       const asked = picked ?? (days == null ? undefined : shiftISO(todayISO(), days));
@@ -183,7 +186,8 @@ function AddTask({ area }: { area: Area }) {
     const chosen = found.filter(t => t.on);
     let moved = 0;
     for (const t of chosen) {
-      if (t.repeat) addHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined, weekday: t.repeat === 'weekly' ? (t.due ? new Date(+t.due.slice(0, 4), +t.due.slice(5, 7) - 1, +t.due.slice(8, 10)).getDay() : new Date().getDay()) : undefined });
+      if (t.repeat === 'daily' || t.repeat === 'weekdays') planHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined });
+      else if (t.repeat) addHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined, weekday: t.repeat === 'weekly' ? (t.due ? new Date(+t.due.slice(0, 4), +t.due.slice(5, 7) - 1, +t.due.slice(8, 10)).getDay() : new Date().getDay()) : undefined });
       else { const placed = add(t.title, t.area, t.due ?? undefined); if (t.due && placed && placed !== t.due) moved++; }
     }
     setFound(null);

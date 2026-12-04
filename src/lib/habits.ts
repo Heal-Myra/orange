@@ -14,7 +14,12 @@ export interface Habit {
   dayOfMonth?: number; // 1 … 31, for monthly (rent, EMI; founder, 7 Nov 2026); a short month uses its last day
   at?: string;        // "HH:MM", 24-hour; none = any time of the day
   createdAt: string;
+  /** Made from a card (founder, 4 Dec 2026): ticks itself when that thing is done today. */
+  link?: HabitLink;
+  /** Waiting to start after the current habit (one habit at a time, founder, 4 Dec 2026). */
+  queued?: boolean;
 }
+export type HabitLink = 'meditation' | 'movement' | 'food' | 'gratitude' | 'wisdom' | 'tao';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
@@ -55,7 +60,7 @@ export const habitOn = (h: Habit, d: Date) => {
 
 /** Today's habits in time order (habits without a time last). */
 export const habitsToday = (list: Habit[], d = new Date()) =>
-  list.filter(h => habitOn(h, d)).sort((a, b) => (a.at ?? '99').localeCompare(b.at ?? '99'));
+  list.filter(h => !h.queued && habitOn(h, d)).sort((a, b) => (a.at ?? '99').localeCompare(b.at ?? '99'));
 
 /** Today's habits for Myra recommends (founder, 26 Oct 2026: "let it pop up on Myra recommends directly"): from five
  *  minutes before its time until it is ticked; a habit without a time all day until ticked. */
@@ -96,4 +101,42 @@ export function habitTitle(text: string): string {
     .replace(/\bat\s*([01]?\d|2[0-3])[:.]?[0-5]\d\b/gi, '')
     .replace(/\s{2,}/g, ' ').replace(/\s+([,.])/g, '$1').trim().replace(/[,.\-–]+$/, '').trim();
   return t || text.trim();
+}
+
+// ---------- One habit at a time, from any card (founder, 4 Dec 2026) ----------
+/** A daily repeat is a habit to build; weekly and monthly repeats stay reminders. */
+export const isDailyHabit = (h: Pick<Habit, 'repeat'>) => h.repeat === 'daily' || h.repeat === 'weekdays';
+/** The one habit being built now: daily, not waiting, within its 21 days (the newest if there were several). */
+export const activeHabit = (list: Habit[], todayIso: string): Habit | undefined =>
+  list.filter(h => isDailyHabit(h) && !h.queued && forming(h, todayIso)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+/** The habit waiting to start next. */
+export const nextHabit = (list: Habit[]): Habit | undefined => list.filter(h => h.queued).sort((a, b) => a.createdAt.localeCompare(b.createdAt))[0];
+/** When the current habit has had its 21 days, the waiting one starts today. Null when nothing changes. */
+export function promoteHabit(list: Habit[], todayIso: string, nowIso: string): Habit[] | null {
+  const next = nextHabit(list);
+  if (!next || activeHabit(list, todayIso)) return null;
+  return list.map(h => (h.id === next.id ? { ...h, queued: false, createdAt: nowIso } : h));
+}
+/** Add a daily habit under the one-at-a-time rule: straight in when none is running, else after it or in its place. */
+export function planHabit(list: Habit[], h: Habit, todayIso: string, mode: 'after' | 'replace' = 'after'): Habit[] {
+  if (!isDailyHabit(h)) return [...list, h];
+  const now = activeHabit(list, todayIso);
+  if (!now) return [...list, { ...h, queued: false }];
+  if (mode === 'replace') return [...list.filter(x => x.id !== now.id), { ...h, queued: false }];
+  return [...list, { ...h, queued: true }];
+}
+type LinkDay = { meals?: unknown[]; activity?: { activeMin?: number }; mind?: { meditationMin?: number; medSessions?: unknown[] };
+  soul?: { gratitude?: string[]; laugh?: string; best?: string; verseStudied?: boolean; verseLived?: string }; love?: { kindTo?: string }; tao?: { done?: boolean; lived?: string } };
+/** Whether a card's thing was done today, for a habit made from that card. */
+export function linkDone(link: HabitLink, d: LinkDay | undefined): boolean {
+  if (!d) return false;
+  const t = (x?: string) => !!x && x.trim().length >= 2;
+  switch (link) {
+    case 'meditation': return (d.mind?.meditationMin ?? 0) > 0 || (d.mind?.medSessions?.length ?? 0) > 0;
+    case 'movement': return (d.activity?.activeMin ?? 0) >= 15;
+    case 'food': return (d.meals?.length ?? 0) > 0;
+    case 'gratitude': return (d.soul?.gratitude ?? []).some(t) || t(d.soul?.laugh) || t(d.soul?.best) || t(d.love?.kindTo);
+    case 'wisdom': return !!d.soul?.verseStudied || t(d.soul?.verseLived);
+    case 'tao': return !!d.tao?.done || t(d.tao?.lived);
+  }
 }

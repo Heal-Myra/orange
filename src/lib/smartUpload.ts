@@ -2,6 +2,7 @@
 // recognised (meal, Screen Time, to-do list, gratitude journal page, selfie), read with the same reader its card uses,
 // and offered back as a short summary with "Add to my day". Nothing is added without the person's yes.
 
+import { activeHabit } from './habits';
 import { analyseMeal, analyseMealText, readNoteJournal, readNoteTasks, readScreenTime, readSelfie, whatIsThis, type MealItem, type MyraAction, type NoteTask, type Offer, type ScreenTimeResult } from './ai';
 import { phoneDayFor, usePhoneUpdate } from '../components/ScreenTimeCard';
 import { cleanReading, type FaceReading } from './face';
@@ -19,7 +20,7 @@ export function useSmartUpload() {
   const logMeals = useLogMeals();
   const updatePhoneOn = usePhoneUpdate();
   const { updateOn } = useHeal();
-  const { add, addHabit } = useTasks();
+  const { add, addHabit, planHabit, habits: habitList } = useTasks();
 
   /** Look at a picture; an offer to add it, or null when it is not something a card takes (Myra then just talks). */
   async function read(img: { data: string; media_type: string }, hint = ''): Promise<Offer | null> {
@@ -79,7 +80,8 @@ export function useSmartUpload() {
     if (o.kind === 'todo') {
       for (const t of o.data as NoteTask[]) {
         const due = t.due && t.due >= today ? t.due : undefined;
-        if (t.repeat) addHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined, weekday: t.repeat === 'weekly' ? new Date().getDay() : undefined });
+        if (t.repeat === 'daily' || t.repeat === 'weekdays') planHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined }); // one at a time (4 Dec 2026)
+        else if (t.repeat) addHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined, weekday: t.repeat === 'weekly' ? new Date().getDay() : undefined });
         else add(t.title, t.area, due);
       }
       return (o.data as NoteTask[]).every(t => t.repeat) ? tr('Habit added. It shows on Today and in Clear your mind.') : tr('Added to Clear your mind.');
@@ -128,8 +130,10 @@ export function useSmartUpload() {
       }
     }
     const rep = (r: NoteTask['repeat']) => (r === 'weekdays' ? tr('Weekdays') : r === 'weekly' ? tr('Weekly') : tr('Every day'));
-    if (habits.length) out.unshift({ kind: 'todo', title: habits.length > 1 ? tr('{n} habits', { n: habits.length }) : tr('New habit'), where: tr('Clear your mind · habits'), data: habits,
-      lines: habits.map(h => [h.title, rep(h.repeat), h.at].filter(Boolean).join(' · ')) });
+    const running = activeHabit(habitList, todayISO());
+    if (habits.length) out.unshift({ kind: 'todo', title: habits.length > 1 ? tr('{n} habits', { n: habits.length }) : tr('New habit'), where: tr("Today's habit card"), data: habits,
+      lines: [...habits.map(h => [h.title, rep(h.repeat), h.at].filter(Boolean).join(' · ')),
+        ...(running ? [tr("Starts after “{t}”, your habit now", { t: running.title })] : [])] });
     if (todos.length) out.unshift({ kind: 'todo', title: tr('{n} to-dos', { n: todos.length }), where: tr('Clear your mind'), data: todos, lines: todos.map(t => t.title) });
     return out;
   }

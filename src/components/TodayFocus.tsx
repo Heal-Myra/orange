@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { shiftISO, todayISO } from '../lib/dates';
-import { FORMING_DAYS, forming, habitDay, habitOn } from '../lib/habits';
+import { FORMING_DAYS, activeHabit, habitDay, habitOn, nextHabit } from '../lib/habits';
 import { tr } from '../lib/i18n';
 import { band, type WellBeing } from '../lib/scoring';
 import { useHeal } from '../lib/store';
@@ -51,7 +51,9 @@ function HabitCard() {
   const { days } = useHeal();
   const { habits, tickHabit } = useTasks();
   const today = todayISO();
-  const h = [...habits].filter(x => forming(x, today)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+  // One habit at a time, from any card (founder, 4 Dec 2026); the next one waits until this one has had its 21 days.
+  const h = activeHabit(habits, today);
+  const next = nextHabit(habits);
   if (!h) {
     return (
       <Card>
@@ -79,7 +81,8 @@ function HabitCard() {
           return <View key={d} style={[base, { backgroundColor: glass.track }]}><Ionicons name="close" size={20} color={colors.ink} /></View>;
         })}
       </View>
-      <Serif size={24} style={{ marginTop: 6 }}>{doneToday ? tr('Done for today. See you tomorrow.') : tr('Tap today\'s circle once it is done.')}</Serif>
+      <Serif size={24} style={{ marginTop: 6 }}>{doneToday ? tr('Done for today. See you tomorrow.') : h.link ? tr('Ticks itself once you do it today.') : tr('Tap today\'s circle once it is done.')}</Serif>
+      {next ? <Text style={{ color: colors.muted, fontSize: 13, marginTop: 4 }}>{tr('Next habit: {t}, after day {n}', { t: next.title, n: FORMING_DAYS })}</Text> : null}
     </Card>
   );
 }
