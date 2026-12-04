@@ -2,7 +2,7 @@
 // recognised (meal, Screen Time, to-do list, gratitude journal page, selfie), read with the same reader its card uses,
 // and offered back as a short summary with "Add to my day". Nothing is added without the person's yes.
 
-import { analyseMeal, readNoteJournal, readNoteTasks, readScreenTime, readSelfie, whatIsThis, type MealItem, type NoteTask, type Offer, type ScreenTimeResult } from './ai';
+import { analyseMeal, analyseMealText, readNoteJournal, readNoteTasks, readScreenTime, readSelfie, whatIsThis, type MealItem, type MyraAction, type NoteTask, type Offer, type ScreenTimeResult } from './ai';
 import { phoneDayFor, usePhoneUpdate } from '../components/ScreenTimeCard';
 import { cleanReading, type FaceReading } from './face';
 import { todayISO } from './dates';
@@ -82,7 +82,7 @@ export function useSmartUpload() {
         if (t.repeat) addHabit({ title: t.title, area: t.area, repeat: t.repeat, at: t.at ?? undefined, weekday: t.repeat === 'weekly' ? new Date().getDay() : undefined });
         else add(t.title, t.area, due);
       }
-      return tr('Added to Clear your mind.');
+      return (o.data as NoteTask[]).every(t => t.repeat) ? tr('Habit added. It shows on Today and in Clear your mind.') : tr('Added to Clear your mind.');
     }
     if (o.kind === 'journal') {
       const r = o.data as { thankful?: string[]; laugh?: string; kindTo?: string; best?: string };
@@ -95,9 +95,44 @@ export function useSmartUpload() {
       });
       return tr('Added to your Gratitude journal. Empty boxes only; nothing you wrote was changed.');
     }
+    if (o.kind === 'fast') {
+      const on = !!(o.data as { on: boolean }).on;
+      updateOn(today, d => { d.fasting = on; });
+      return on ? tr("Marked: you're fasting today.") : tr('Fast taken off for today.');
+    }
     updateOn(today, d => { d.face = o.data as FaceReading; });
     return tr('Added to Face & beauty.');
   }
 
-  return { read, apply };
+  /** What Myra prepared in chat, as cards to add (founder, 4 Dec 2026: "the chat box has all the capabilities"). */
+  async function fromActions(actions: MyraAction[]): Promise<Offer[]> {
+    const out: Offer[] = [];
+    const areaOf = (a?: string): NoteTask['area'] => (a === 'family' || a === 'work' ? a : 'self');
+    const hhmm = (t?: string | null) => (t && /^\d{1,2}:\d{2}$/.test(t) ? t.padStart(5, '0') : null);
+    const habits: NoteTask[] = [], todos: NoteTask[] = [];
+    for (const a of actions) {
+      if (a.type === 'habit' && a.title?.trim()) {
+        const repeat = a.repeat === 'weekdays' || a.repeat === 'weekly' ? a.repeat : 'daily';
+        habits.push({ title: a.title.trim().slice(0, 80), area: areaOf(a.area), due: null, repeat, at: hhmm(a.at) });
+      } else if (a.type === 'todo' && a.title?.trim()) {
+        todos.push({ title: a.title.trim().slice(0, 80), area: areaOf(a.area), due: a.due && /^\d{4}-\d{2}-\d{2}$/.test(a.due) ? a.due : null, repeat: null, at: null });
+      } else if (a.type === 'fast') {
+        out.push({ kind: 'fast', title: a.on ? tr("I'm fasting today") : tr('Not fasting today'), where: tr('Food'), data: { on: !!a.on }, lines: [] });
+      } else if (a.type === 'meal' && a.words?.trim()) {
+        const r = await analyseMealText(a.words.trim()).catch(() => null);
+        if (r?.items?.length) {
+          const t = r.items.reduce((x, i) => ({ kcal: x.kcal + i.kcal, p: x.p + i.protein_g }), { kcal: 0, p: 0 });
+          out.push({ kind: 'meal', title: r.items.map(x => x.name).join(', '), where: tr('Food'), data: r.items,
+            lines: [...r.items.map(x => `${x.name} · ${Math.round(x.grams)} g · ${Math.round(x.kcal)} kcal`), tr('{k} kcal · {p} g protein', { k: Math.round(t.kcal), p: Math.round(t.p) })] });
+        }
+      }
+    }
+    const rep = (r: NoteTask['repeat']) => (r === 'weekdays' ? tr('Weekdays') : r === 'weekly' ? tr('Weekly') : tr('Every day'));
+    if (habits.length) out.unshift({ kind: 'todo', title: habits.length > 1 ? tr('{n} habits', { n: habits.length }) : tr('New habit'), where: tr('Clear your mind · habits'), data: habits,
+      lines: habits.map(h => [h.title, rep(h.repeat), h.at].filter(Boolean).join(' · ')) });
+    if (todos.length) out.unshift({ kind: 'todo', title: tr('{n} to-dos', { n: todos.length }), where: tr('Clear your mind'), data: todos, lines: todos.map(t => t.title) });
+    return out;
+  }
+
+  return { read, apply, fromActions };
 }

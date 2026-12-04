@@ -2236,4 +2236,13 @@ export const HI: Record<string, string> = {
   "Working hard": "कड़ी मेहनत",
   "No photo today: Food uses your recent average. A photo adds {n} for the effort.": "आज कोई फ़ोटो नहीं: खाने का स्कोर आपके हाल के औसत से है। एक फ़ोटो से मेहनत के {n} अंक मिलते हैं।",
   "{n} of 7 days logged": "7 में से {n} दिन दर्ज",
+  "Habit added. It shows on Today and in Clear your mind.": "आदत जुड़ गई। यह आज और 'मन साफ़ करें' में दिखेगी।",
+  "Fast taken off for today.": "आज का उपवास हटा दिया।",
+  "Not fasting today": "आज उपवास नहीं",
+  "{k} kcal · {p} g protein": "{k} kcal · {p} ग्राम प्रोटीन",
+  "Every day": "हर दिन",
+  "{n} habits": "{n} आदतें",
+  "New habit": "नई आदत",
+  "Clear your mind · habits": "मन साफ़ करें · आदतें",
+  "Marked: you're fasting today.": "दर्ज: आज आपका उपवास है।",
 };

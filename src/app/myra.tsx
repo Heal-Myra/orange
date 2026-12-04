@@ -166,7 +166,9 @@ export default function Myra() {
     try {
       const r = await askMyra(next, buildContext(day, days, date, profile, tasksForAI(open, todayISO()), tradition), page,
         sending ? { kind: sending.kind, name: sending.name, media_type: sending.media_type, data: sending.data, text: sending.text } : undefined, profile.me?.style);
-      const done: ChatMessage[] = [...next, { role: 'myra', text: r.text }];
+      // What Myra prepared becomes cards with Add and No; nothing is saved until the person taps Add (4 Dec 2026).
+      const offers = r.actions?.length ? await upload.fromActions(r.actions).catch(() => []) : [];
+      const done: ChatMessage[] = [...next, { role: 'myra', text: r.text }, ...offers.map(offer => ({ role: 'myra' as const, text: '', offer }))];
       setMessages(done); save(done);
       // What Myra has learned about how the person talks (founder, 10 Nov 2026), kept with About you so it syncs.
       if (!privateChat && r.style && profile.me && r.style !== profile.me.style) setProfile({ ...profile, me: { ...profile.me, style: r.style } });
@@ -331,7 +333,7 @@ export default function Myra() {
               {m.attach && !m.attach.uri ? (
                 <Text style={{ color: m.role === 'user' ? colors.onAccent : colors.ink, fontSize: 13 }}>📎 {m.attach.name}</Text>
               ) : null}
-              <Text selectable style={{ color: m.role === 'user' ? colors.onAccent : colors.ink, fontSize: 15, lineHeight: 22 }}>{m.text}</Text>
+              {m.text ? <Text selectable style={{ color: m.role === 'user' ? colors.onAccent : colors.ink, fontSize: 15, lineHeight: 22 }}>{m.text}</Text> : null}
               {m.offer ? (
                 <View style={{ gap: 4 }}>
                   <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '700' }}>{m.offer.title}</Text>

@@ -105,14 +105,21 @@ export const reflectOnAction = (text: string) => call<Reflection>('reflect_actio
 
 export interface ChatAttachment { kind: 'image' | 'pdf' | 'text'; name: string; uri?: string }
 /** What Myra found in a picture and offers to add to the day (decision 0046). */
-export interface Offer { kind: Exclude<UploadKind, 'other'>; title: string; lines: string[]; where: string; data: unknown; state?: 'added' | 'no' }
+export interface Offer { kind: Exclude<UploadKind, 'other'> | 'fast'; title: string; lines: string[]; where: string; data: unknown; state?: 'added' | 'no' }
 export interface ChatMessage { role: 'user' | 'myra'; text: string; attach?: ChatAttachment; offer?: Offer }
 /** The file itself, sent once with the question it belongs to (never stored in the chat history). */
 export interface AttachmentData { kind: 'image' | 'pdf' | 'text'; name: string; media_type?: string; data?: string; text?: string }
 
+/** Something Myra prepared in chat for the app to offer as a card (founder, 4 Dec 2026). */
+export type MyraAction =
+  | { type: 'habit'; title: string; area?: string; repeat?: string; at?: string | null }
+  | { type: 'todo'; title: string; area?: string; due?: string | null }
+  | { type: 'meal'; words: string }
+  | { type: 'fast'; on: boolean };
+
 /** Myra, the in-app assistant: answers using the person's own summary and the screen they are on. */
 export const askMyra = (messages: ChatMessage[], context: string, page: string, attachment?: AttachmentData, style?: string) =>
-  call<{ text: string; feedback?: string; style?: string }>('myra', { messages: messages.slice(-12).map(({ role, text, attach }) => ({ role, text, attach: attach ? { name: attach.name } : undefined })), context, page, attachment, style });
+  call<{ text: string; feedback?: string; style?: string; actions?: MyraAction[] }>('myra', { messages: messages.slice(-12).map(({ role, text, attach }) => ({ role, text, attach: attach ? { name: attach.name } : undefined })), context, page, attachment, style });
 
 /** Founder's rule (19 Oct 2026): every suggestion shown to the person is one line of at most 10 words. */
 export const oneLine = (text: string, max = 10): string => {
