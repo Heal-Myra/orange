@@ -226,3 +226,26 @@ describe('Gratitude journal from 5 Nov 2026: thanks 20 %, best part 20 %, kind 3
     expect(soulScore(old)!.gratitude).toBe(30); // first journal weights before 5 Nov
   });
 });
+
+describe('Food v4: a missed photo is not punished (founder, 4 Dec 2026)', () => {
+  it('uses the recent average with no photo today, and adds 10 for the effort when there is one', async () => {
+    const { bodyScore, FOOD_EFFORT, setPastFood, foodRecall } = await import('./scoring');
+    const { DEFAULT_PROFILE, emptyDay } = await import('./types');
+    setPastFood({});
+    expect(foodRecall('2026-12-05')).toEqual({ score: 15, days: 0 });
+    setPastFood({ '2026-12-04': 30, '2026-11-24': 10 }); // yesterday, and ten days before it
+    const r = foodRecall('2026-12-05');
+    expect(r.days).toBe(2);
+    expect(r.score).toBeCloseTo((30 * Math.pow(0.5, 0.1) + 10 * Math.pow(0.5, 1.1)) / (Math.pow(0.5, 0.1) + Math.pow(0.5, 1.1)), 5);
+    const d = emptyDay('2026-12-05');
+    d.activity = { steps: DEFAULT_PROFILE.steps, activeMin: DEFAULT_PROFILE.active }; d.sleep = { hours: 8, quality: 5 };
+    const none = bodyScore(d, DEFAULT_PROFILE)!;
+    expect(none.foodLogged).toBe(false);
+    expect(none.nutrition).toBeCloseTo(r.score);
+    d.meals = [{ name: 'Dal', kcal: 300, p: 15, c: 40, f: 8, source: 'photo', at: new Date(2026, 11, 5, 13).toISOString() }];
+    const logged = bodyScore(d, DEFAULT_PROFILE)!;
+    expect(logged.foodLogged).toBe(true);
+    expect(logged.nutrition).toBeGreaterThanOrEqual(FOOD_EFFORT);
+    setPastFood({});
+  });
+});

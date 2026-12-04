@@ -44,9 +44,40 @@ export interface BodyScore {
   total: number;
   movement: number; // /40
   sleep: number; // /30
-  nutrition: number; // /30
+  nutrition: number; // /40
   totals: MealTotals;
+  /** False when no food was logged and no fast declared (from 4 Dec 2026): Food is then the recency-weighted average
+   *  of the last 30 days with photos, without the 10 effort points (founder). */
+  foodLogged?: boolean;
 }
+
+/** Food v4 (founder, 4 Dec 2026): a missed photo is not punished; logging earns effort points, the rest is the food. */
+export const FOOD_V4_FROM = '2026-12-04';
+export const FOOD_EFFORT = 10; // of Food's 40, for logging at least one meal
+/** With no photo today, Food is the recency-weighted average food score (out of 30) of the last 30 days with photos
+ *  (founder, 4 Dec 2026): a day ten days back counts half as much as yesterday. 15 of 30 before any photo. */
+export const RECALL_DAYS = 30, RECALL_HALF_LIFE = 10, RECALL_NEUTRAL = 15;
+let pastFood: Record<string, number> = {}; // date → that day's food score out of 30, days with meals only
+/** Kept in step with the saved days by the store (and set directly in tests). */
+export function setPastFood(m: Record<string, number>) { pastFood = m; }
+export function pastFoodOf(days: Record<string, DayLog | undefined>, P: Profile): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [iso, d] of Object.entries(days)) {
+    if (!d?.meals.length || d.fasting) continue;
+    const b = bodyScore(d, P);
+    if (b) out[iso] = iso >= FOOD_V4_FROM ? Math.max(0, b.nutrition - FOOD_EFFORT) : (b.nutrition * 30) / 40;
+  }
+  return out;
+}
+export function foodRecall(date: string): { score: number; days: number } {
+  const past = Object.keys(pastFood).filter(k => k < date).sort().slice(-RECALL_DAYS);
+  if (!past.length) return { score: RECALL_NEUTRAL, days: 0 };
+  const t = new Date(`${date}T12:00:00`).getTime();
+  let sw = 0, sv = 0;
+  for (const k of past) { const age = (t - new Date(`${k}T12:00:00`).getTime()) / 86400000, w = Math.pow(0.5, age / RECALL_HALF_LIFE); sw += w; sv += w * pastFood[k]; }
+  return { score: sv / sw, days: past.length };
+}
+
 
 /**
  * Food (30), founder's rule (22 Oct 2026): eating at or under the calorie target is good (fasting included); going
@@ -173,7 +204,19 @@ export function bodyScore(d: DayLog, P: Profile, now: Date = new Date()): BodySc
     nutrition = fastPoints(f.hours, habit) + (d.meals.length ? MEAL_SHARE * foodScore(totals, P.kcal).total : 0);
   }
   else if (hasFood) nutrition = foodScore(totals, P.kcal).total;
-  return { total: movement + sleep + nutrition, movement, sleep, nutrition, totals };
+
+  if ((d.date ?? '') >= FOOD_V4_FROM) {
+    const fasts = !!d.fasting || saidFast(d, habit || fastHabit(P.me));
+    if (!d.meals.length && !fasts) {
+      // Nothing logged and no fast: Food is your recent average, no effort points (founder, 4 Dec 2026).
+      if (!hasAct && !hasSleep) return null;
+      const recall = foodRecall(d.date).score;
+      return { total: movement + sleep + recall, movement, sleep, nutrition: recall, totals, foodLogged: false };
+    }
+    // Logged: 10 for the effort, the other 30 from the food itself (a declared fast keeps its full 40).
+    if (d.meals.length && !(d.fasting && totals.kcal <= FAST_KCAL)) nutrition = FOOD_EFFORT + (nutrition * (POINTS.food - FOOD_EFFORT)) / POINTS.food;
+  }
+  return { total: movement + sleep + nutrition, movement, sleep, nutrition, totals, foodLogged: true };
 }
 
 /**

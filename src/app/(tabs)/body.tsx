@@ -25,9 +25,9 @@ import { PASTEL, RingPanel } from '../../components/Rings';
 const pctOf = (v: number, aim: number) => `${aim ? Math.round((v / aim) * 100) : 0}%`;
 const SLEEP_COLORS = [PASTEL.lavender, PASTEL.sky, PASTEL.teal, PASTEL.sand, PASTEL.rose, PASTEL.sage, PASTEL.peach];
 import { MyraLine } from '../../components/MyraLine';
-import { todayISO } from '../../lib/dates';
+import { shiftISO, todayISO } from '../../lib/dates';
 import { Anchor, Card, Expandable, Heading, Note, Screen, Score, s } from '../../components/ui';
-import { DEVICE_QUALITY_FROM, FAST_KCAL, bodyScore, deviceQuality, mealTotals, sleepParts } from '../../lib/scoring';
+import { DEVICE_QUALITY_FROM, FAST_KCAL, FOOD_EFFORT, bodyScore, deviceQuality, mealTotals, sleepParts } from '../../lib/scoring';
 import { useHeal } from '../../lib/store';
 import { colors } from '../../theme';
 import { tr } from '../../lib/i18n';
@@ -37,8 +37,10 @@ import { FOOD_V3_FROM } from '../../lib/fasting';
 export default function Body() {
   // projectheal://snap (Siri, Action Button, Back Tap; founder, 6 Nov 2026) opens here and starts the meal camera.
   const { snap } = useLocalSearchParams<{ snap?: string }>();
-  const { day, date, profile, update, setProfile } = useHeal();
+  const { day, date, profile, update, setProfile, days } = useHeal();
   const score = bodyScore(day, profile);
+  const foodOff = score?.foodLogged === false && !day.meals.length;
+  const loggedDays = Array.from({ length: 7 }, (_, k) => days[shiftISO(date, -k)]).filter(x => x && (x.meals.length || x.fasting)).length;
   const totals = mealTotals(day.meals);
   const { connected } = useHealth();
   const fast = useFast(); // fasting by choice (decision 0044)
@@ -75,6 +77,13 @@ export default function Body() {
             { id: 'fibre', color: PASTEL.teal, label: tr('Fibre'), value: (totals.fib ?? 0) / fib, text: pctOf(totals.fib ?? 0, fib) },
           ];
         })()} />}>
+        {/* Food v4 (founder, 4 Dec 2026): a missed photo costs nothing; logging earns 10 for the effort. */}
+        {foodOff ? (
+          <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20 }}>
+            {tr('No photo today: Food uses your recent average. A photo adds {n} for the effort.', { n: FOOD_EFFORT })}
+            {'  '}{tr('{n} of 7 days logged', { n: loggedDays })}
+          </Text>
+        ) : null}
         <MissedMeal onSnap={() => setAsk({ snap: String(Date.now()) })} onType={() => setAsk({ type: String(Date.now()) })} />
         <FastStatus dinnerGap={v3?.dinnerGap} />
         {v3 ? <FoodPenalty v={v3} /> : null}

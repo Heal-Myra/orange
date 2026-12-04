@@ -2234,4 +2234,6 @@ export const HI: Record<string, string> = {
   "Steady": "स्थिर",
   "Busy": "व्यस्त",
   "Working hard": "कड़ी मेहनत",
+  "No photo today: Food uses your recent average. A photo adds {n} for the effort.": "आज कोई फ़ोटो नहीं: खाने का स्कोर आपके हाल के औसत से है। एक फ़ोटो से मेहनत के {n} अंक मिलते हैं।",
+  "{n} of 7 days logged": "7 में से {n} दिन दर्ज",
 };

@@ -5,6 +5,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, Platform } from 'react-native';
 import { carriedFastFrom, staleFastFrom } from './fasting';
+import { pastFoodOf, setPastFood } from './scoring';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from './auth';
 import { shiftISO, todayISO } from './dates';
@@ -224,6 +225,8 @@ export function HealProvider({ children }: { children: ReactNode }) {
     await AsyncStorage.multiRemove([STORAGE_KEY, ABOUT_KEY]).catch(() => {});
   }, []);
 
+  // Food on a day without photos is your recent average (founder, 4 Dec 2026): keep the scorer's memory in step.
+  useMemo(() => setPastFood(pastFoodOf(days, profile)), [days, profile]);
   const value = useMemo<HealState>(() => ({
     ready, date, days, profile, sync, syncError, update, updateOn, setProfile, setDate, clearDevice, meAsked, markMeAsked,
     day: days[date] ?? emptyDay(date),
