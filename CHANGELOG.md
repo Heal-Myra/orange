@@ -1,5 +1,9 @@
 # Changelog
 
+## 6 Dec 2026 — One habit at a time, from any card; Myra adds things from chat (decision 0070)
+- Today shows one habit (21 days) and the next one waiting. "Make this a habit" on Food, Movement, Breathing, Gratitude, Wisdom and Tao; a habit made from a card ticks itself when you do it. A new habit while one runs starts after it, or replaces it.
+- Ask Myra to add a habit, a to-do, a meal in words, or a fast: she prepares a card with Add and No, and never says "done" before you tap Add.
+
 ## 4 Dec 2026 — Food without a photo uses your recent average (decision 0069)
 - Founder: a day without a food photo is not punished. Food is then the recency-weighted average of your last 30 days with photos; with a photo it is 10 for the effort plus the food out of 30. A declared fast still scores full. The Food card says so and shows days logged out of 7.
 
