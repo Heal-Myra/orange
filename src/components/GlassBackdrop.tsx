@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { sectionOf, skyFor, type Section } from '../lib/livingColour';
+import { useSkyHour } from '../lib/useSkyHour';
+import { pageSky } from './DuskScene';
 import { wellBeing } from '../lib/scoring';
 import { spacesScore } from '../lib/spaces';
 import { useHeal } from '../lib/store';
@@ -70,6 +72,7 @@ export function GlassBackdrop() {
   const section = sectionOf(path);
   const score = useEased(useSectionScore(section));
   const { width, height } = useWindowDimensions();
+  const [top, mid, low] = pageSky(useSkyHour()); // every page in the sky's colour of the moment (6 Dec 2026)
   if (!isGlass) return null;
   if (isLight) return <View pointerEvents="none" style={StyleSheet.absoluteFill}><LivingSky section={section} score={score} width={width} height={height} /></View>;
   return (
@@ -77,7 +80,7 @@ export function GlassBackdrop() {
       <Svg width={width} height={height}>
         <Defs>
           <LinearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#262B3D" /><Stop offset="0.35" stopColor="#17181F" /><Stop offset="1" stopColor="#121317" />
+            <Stop offset="0" stopColor={top} /><Stop offset="0.4" stopColor={mid} /><Stop offset="1" stopColor={low} />
           </LinearGradient>
           <RadialGradient id="sun" cx="0.5" cy="0.5" r="0.5">
             <Stop offset="0" stopColor="#C9825A" stopOpacity="0.22" /><Stop offset="1" stopColor="#C9825A" stopOpacity="0" />

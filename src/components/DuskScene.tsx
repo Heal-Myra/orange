@@ -17,7 +17,11 @@ const KEYS: Key[] = [
   { h: 7, sky: ['#3B75A4', '#679AC4', '#A2C6DF', '#D6E6F0'],  // Oura's morning blue, lighter
     glow: '#FFF1D6', veil: 0.06, clouds: 0.5, stars: 0 },
   { h: 12.5, sky: ['#4382B6', '#72A6CF', '#AED0E8', '#E4EFF6'], glow: '#FFF8E6', veil: 0.05, clouds: 0.45, stars: 0 },
-  { h: 16, sky: ['#3C6F9E', '#6F95BD', '#B8C4D4', '#EAD8BE'], glow: '#FFE2B8', veil: 0.08, clouds: 0.3, stars: 0 },
+  // Afternoon turns warm and bright (founder, 6 Dec 2026, 3:55 pm: "slightly more yellowish or brighter … not this
+  // light blue"), deepening to golden hour before sunset.
+  { h: 14.6, sky: ['#4A80B0', '#7FA7C8', '#C8D2D2', '#EEDDB8'], glow: '#FFE9C2', veil: 0.05, clouds: 0.35, stars: 0 },
+  { h: 16, sky: ['#5D82A6', '#9AAEBB', '#DCC79E', '#F3D49A'], glow: '#FFDDA0', veil: 0.06, clouds: 0.3, stars: 0 },
+  { h: 17.2, sky: ['#566C93', '#A08A86', '#E0A472', '#F2BE84'], glow: '#FFC889', veil: 0.12, clouds: 0.2, stars: 0 },
   { h: 18, sky: ['#262A42', '#4E4664', '#93626A', '#D08A5E'], glow: '#FFB37A', veil: 0.24, clouds: 0.1, stars: 0 },
   { h: 19.6, sky: ['#1A1F3C', '#2F3356', '#564868', '#74586A'], glow: '#F2A27A', veil: 0.28, clouds: 0, stars: 0.4 },
   { h: 21, sky: ['#10142A', '#1A2038', '#283050', '#3A385A'], glow: '#DCE3FF', veil: 0.28, clouds: 0, stars: 1 },
@@ -120,3 +124,9 @@ function PastelBank({ width, height }: { width: number; height: number }) {
 
 /** The colour at the very top of the scene, after its calm veil: the Today header takes it so the sky runs up unbroken. */
 export function skyTop(hour: number) { const k = skyAt(hour); return blend(k.sky[0], '#0E0F14', k.veil); }
+/** The whole page follows the sky (founder, 6 Dec 2026: "the colour theme has to be uniform for the entire app
+ *  including cards"): the sky's own colours, deepened lower down so white text and smoked cards stay readable. */
+export function pageSky(hour: number): [string, string, string] {
+  const k = skyAt(hour);
+  return [blend(k.sky[0], '#0E0F14', k.veil), blend(k.sky[1], '#0E0F14', 0.42), blend(k.sky[0], '#0E0F14', 0.62)];
+}
