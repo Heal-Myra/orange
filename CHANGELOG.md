@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Food card on a day without a photo
+- Founder: "Why is food score 18 when I haven't logged anything?" The number is the recent average (decision 0069), so it now says "Your recent average" under it, and the five nutrient bars fold away until something is logged today.
+
 ## 7 Dec 2026 — "Make this a habit" rows removed
 - Founder: on second thought, the row on every card did not make sense; habits come from Myra's chat (and repeating to-dos). One habit at a time stays (decision 0070, updated).
 
