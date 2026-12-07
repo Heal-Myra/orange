@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Body, Mind and Soul read as one page
+- Founder: the top band on Body, Mind and Soul was a separate dark strip. It now takes the sky's colour of the moment (the same as the page's top), so each tab reads as one page, like Today.
+
 ## 7 Dec 2026 — Food card on a day without a photo
 - Founder: "Why is food score 18 when I haven't logged anything?" The number is the recent average (decision 0069), so it now says "Your recent average" under it, and the five nutrient bars fold away until something is logged today.
 
