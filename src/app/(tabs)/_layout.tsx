@@ -1,4 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useSkyHour } from '../../lib/useSkyHour';
+import { skyTop } from '../../components/DuskScene';
 import { Link, Tabs } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -67,13 +69,15 @@ export default function TabLayout() {
   // Re-draw every 10 minutes so Today's header follows the sky through the day.
   const [, tick] = useState(0);
   useEffect(() => { const i = setInterval(() => tick(x => x + 1), 600_000); return () => clearInterval(i); }, []);
+  // Body, Mind and Soul's top band takes the sky's colour too, so each tab reads as one page (founder, 7 Dec 2026).
+  const headerSky = isLight ? HEADER_GLASS : skyTop(useSkyHour());
   return (
     <View style={{ flex: 1 }}>
     <Tabs
       tabBar={isGlass ? props => <FloatingTabBar {...props} /> : undefined}
       screenOptions={{
         // Glass looks: every tab's header is see-through so its sky runs to the top (decision 0065).
-        ...(isGlass ? { headerTransparent: true, headerStyle: { backgroundColor: HEADER_GLASS } } : { headerStyle: { backgroundColor: colors.bg } }),
+        ...(isGlass ? { headerTransparent: true, headerStyle: { backgroundColor: headerSky } } : { headerStyle: { backgroundColor: colors.bg } }),
         headerShadowVisible: false,
         headerTitleStyle: isGlass ? { color: colors.ink, fontWeight: '500', fontSize: 17 } : { color: colors.ink, fontWeight: '600' },
         headerTitleAlign: isGlass ? 'center' : undefined,
