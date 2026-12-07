@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — "Feeling overwhelmed?" folded in
+- Founder: the strip on Mind was not in the flow. The 2-minute grounding now sits under "Calm" in the Breathing & meditation card, and Myra offers it in chat when someone says they feel overwhelmed or anxious (a card with Start now).
+
 ## 7 Dec 2026 — Top of My Game, part of one flow
 - Founder: Top of My Game looked apart. It is now laid out like the habit card (trophy in a circle, title, one status line; tap for all records), and Today's Ganga scene fades into the page's own sky instead of a dark band, so the cards below sit on one page.
 

@@ -105,7 +105,7 @@ export const reflectOnAction = (text: string) => call<Reflection>('reflect_actio
 
 export interface ChatAttachment { kind: 'image' | 'pdf' | 'text'; name: string; uri?: string }
 /** What Myra found in a picture and offers to add to the day (decision 0046). */
-export interface Offer { kind: Exclude<UploadKind, 'other'> | 'fast' | 'infofast'; title: string; lines: string[]; where: string; data: unknown; state?: 'added' | 'no' }
+export interface Offer { kind: Exclude<UploadKind, 'other'> | 'fast' | 'infofast' | 'calm'; title: string; lines: string[]; where: string; data: unknown; state?: 'added' | 'no' }
 export interface ChatMessage { role: 'user' | 'myra'; text: string; attach?: ChatAttachment; offer?: Offer }
 /** The file itself, sent once with the question it belongs to (never stored in the chat history). */
 export interface AttachmentData { kind: 'image' | 'pdf' | 'text'; name: string; media_type?: string; data?: string; text?: string }
@@ -116,7 +116,8 @@ export type MyraAction =
   | { type: 'todo'; title: string; area?: string; due?: string | null }
   | { type: 'meal'; words: string }
   | { type: 'fast'; on: boolean }
-  | { type: 'infofast'; hours: number };
+  | { type: 'infofast'; hours: number }
+  | { type: 'calm' };
 
 /** Myra, the in-app assistant: answers using the person's own summary and the screen they are on. */
 export const askMyra = (messages: ChatMessage[], context: string, page: string, attachment?: AttachmentData, style?: string) =>

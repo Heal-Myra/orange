@@ -185,6 +185,14 @@ function HelpWith({ aim, onAim }: { aim: AimId | null; onAim: (a: AimId | null) 
           );
         })}
       </View>
+      {/* Overwhelmed right now: the 2-minute grounding lives here and in Myra's chat now, not as a strip of its own
+          (founder, 7 Dec 2026). */}
+      {aim === 'calm' ? (
+        <Pressable onPress={() => router.push('/calm')} accessibilityRole="button" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 6 }}>
+          <Text style={{ flex: 1, color: colors.ink, fontSize: 14, fontWeight: '600' }}>{tr('Overwhelmed right now? A 2-minute grounding')}</Text>
+          <Text style={{ color: colors.insight, fontWeight: '700' }}>{tr('2 min')} ›</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }

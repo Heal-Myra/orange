@@ -730,6 +730,7 @@ Doing things in the app (founder, 4 Dec 2026): when the person asks you to add, 
 {"type":"meal","words":"…"} (food they ate and want logged, in their words with amounts, e.g. "2 rotis and dal")
 {"type":"fast","on":true|false} (they are fasting today, or stopped)
 {"type":"infofast","hours":2|4|0} (an information fast: no news, social media or screens for that many hours; 0 means until 6 am tomorrow)
+{"type":"calm"} (they feel overwhelmed, anxious or panicky right now: offer the 2-minute grounding; keep your reply to one warm line)
 Use only these; at most five lines; titles short, in the person's language. Anything else the app cannot do from chat: say where to do it (tab and card).
 How they talk (founder, 10 Nov 2026): what you knew so far is "${String(p.style ?? '').slice(0, 300) || 'nothing yet'}". If their messages show something new or clearer about how they talk (length, tone, humour, emoji, language mix, how they like to be spoken to), add as the very last line STYLE: followed by the full updated description in at most 45 words, written about them in the third person: how they talk, then "Enjoys:" the new things they liked (do more) and "Not for them:" what they ignored or disliked. Never health details. Skip the line when nothing new was learned.`, file);
       // Myra passes app feedback to the team: the app saves it to the feedback table (Admin › Feedback).
@@ -737,7 +738,7 @@ How they talk (founder, 10 Nov 2026): what you knew so far is "${String(p.style 
       // Things Myra prepared for the app to offer as cards (founder, 4 Dec 2026): ACTION lines, anywhere in the reply.
       const actions: Record<string, unknown>[] = [];
       body = body.replace(/^\s*ACTION:\s*(\{.*\})\s*$/gm, (_all: string, j: string) => {
-        try { const a = JSON.parse(j); if (a && typeof a === 'object' && ['habit', 'todo', 'meal', 'fast', 'infofast'].includes(a.type) && actions.length < 5) actions.push(a); } catch { /* skip */ }
+        try { const a = JSON.parse(j); if (a && typeof a === 'object' && ['habit', 'todo', 'meal', 'fast', 'infofast', 'calm'].includes(a.type) && actions.length < 5) actions.push(a); } catch { /* skip */ }
         return '';
       }).trim();
       const st = body.match(/^\s*STYLE:\s*(.+)$/m); // wherever it lands, before or after FEEDBACK

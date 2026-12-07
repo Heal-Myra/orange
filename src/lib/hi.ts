@@ -2260,4 +2260,8 @@ export const HI: Record<string, string> = {
   "New best": "नया सर्वश्रेष्ठ",
   "Close to a record": "रिकॉर्ड के क़रीब",
   "Fresh chance today": "आज नया मौक़ा",
+  "Overwhelmed right now? A 2-minute grounding": "अभी बहुत भारी लग रहा है? 2 मिनट की ग्राउंडिंग",
+  "Starting your 2-minute grounding.": "आपकी 2 मिनट की ग्राउंडिंग शुरू हो रही है।",
+  "A 2-minute grounding": "2 मिनट की ग्राउंडिंग",
+  "Five things you see, four you hear… slow and steady.": "पाँच चीज़ें जो दिखें, चार जो सुनाई दें… धीरे और स्थिर।",
 };

@@ -342,7 +342,7 @@ export default function Myra() {
                   {!m.offer.state ? (
                     <View style={{ flexDirection: 'row', gap: 8, marginTop: 6 }}>
                       <Pressable onPress={() => decide(i, true)} accessibilityRole="button" style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, backgroundColor: colors.insight }}>
-                        <Text style={{ color: colors.onInsight, fontWeight: '700' }}>{tr('Add to my day')}</Text>
+                        <Text style={{ color: colors.onInsight, fontWeight: '700' }}>{m.offer.kind === 'calm' ? tr('Start now') : m.offer.kind === 'infofast' ? tr('Start') : tr('Add to my day')}</Text>
                       </Pressable>
                       <Pressable onPress={() => decide(i, false)} accessibilityRole="button" style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1, borderColor: colors.line }}>
                         <Text style={{ color: colors.ink, fontWeight: '600' }}>{tr('No')}</Text>

@@ -2,6 +2,7 @@
 // recognised (meal, Screen Time, to-do list, gratitude journal page, selfie), read with the same reader its card uses,
 // and offered back as a short summary with "Add to my day". Nothing is added without the person's yes.
 
+import { router } from 'expo-router';
 import { activeHabit } from './habits';
 import { analyseMeal, analyseMealText, readNoteJournal, readNoteTasks, readScreenTime, readSelfie, whatIsThis, type MealItem, type MyraAction, type NoteTask, type Offer, type ScreenTimeResult } from './ai';
 import { phoneDayFor, usePhoneUpdate } from '../components/ScreenTimeCard';
@@ -97,6 +98,7 @@ export function useSmartUpload() {
       });
       return tr('Added to your Gratitude journal. Empty boxes only; nothing you wrote was changed.');
     }
+    if (o.kind === 'calm') { router.push('/calm'); return tr('Starting your 2-minute grounding.'); }
     if (o.kind === 'infofast') {
       const h = (o.data as { hours: number }).hours, now = new Date();
       const until = h ? new Date(now.getTime() + h * 3600_000) : (() => { const d = new Date(now); d.setDate(d.getDate() + 1); d.setHours(6, 0, 0, 0); return d; })();
@@ -126,6 +128,8 @@ export function useSmartUpload() {
         todos.push({ title: a.title.trim().slice(0, 80), area: areaOf(a.area), due: a.due && /^\d{4}-\d{2}-\d{2}$/.test(a.due) ? a.due : null, repeat: null, at: null });
       } else if (a.type === 'fast') {
         out.push({ kind: 'fast', title: a.on ? tr("I'm fasting today") : tr('Not fasting today'), where: tr('Food'), data: { on: !!a.on }, lines: [] });
+      } else if (a.type === 'calm') {
+        out.push({ kind: 'calm', title: tr('A 2-minute grounding'), where: tr('Mind'), data: {}, lines: [tr('Five things you see, four you hear… slow and steady.')] });
       } else if (a.type === 'infofast') {
         const h = [2, 4].includes(Number(a.hours)) ? Number(a.hours) : 0;
         out.push({ kind: 'infofast', title: tr('Information fast'), where: tr('Mind'), data: { hours: h }, lines: [h ? tr('For {n} hours', { n: h }) : tr('Until tomorrow morning')] });
