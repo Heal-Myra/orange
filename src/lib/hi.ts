@@ -2251,4 +2251,7 @@ export const HI: Record<string, string> = {
   "Today's habit card": "आज का आदत कार्ड",
   "Starts after “{t}”, your habit now": "“{t}” के बाद शुरू होगी, जो अभी की आदत है",
   "Your recent average": "आपका हाल का औसत",
+  "All done here today": "आज यहाँ सब हो गया",
+  "Nothing more to win here today. Rest well.": "आज यहाँ और कुछ पाना बाकी नहीं। आराम करें।",
+  "Tap a circle to see that part.": "वह हिस्सा देखने के लिए गोले पर टैप करें।",
 };

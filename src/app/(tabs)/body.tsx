@@ -1,6 +1,8 @@
 // Body: one Food card (photo, speak, type; Type falls back to IFCT 2017 search without AI), then Sleep, then Movement (founder's priority).
 // Milestone 3 replaces typing steps and sleep with automatic HealthKit / Health Connect sync.
 
+import { SectionHero } from '../../components/TodayHero';
+import { wellBeing } from '../../lib/scoring';
 import { useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -60,6 +62,7 @@ export default function Body() {
 
   return (
     <Screen feedback="Body">
+      <SectionHero pillar="body" w={wellBeing(day, profile)} />
       <Anchor id="food"><MealPhoto snap={ask.snap ?? snap} typeIt={ask.type} right={<Score value={score?.nutrition} max={40} />} top={
         <RingPanel trend="food" score={score?.nutrition} max={40} sub={foodOff ? tr('Your recent average') : undefined} items={foodOff ? [] : (() => {
           // Calories, carbs, protein, fat and fibre (founder, 3 Nov 2026: the score is fasting + early dinner + meals, but the

@@ -1,6 +1,7 @@
 // The top of Today in the Oura-like redesign (decision 0063, changes 1–3): the living Ganga scene, Body · Mind · Soul as
 // three thin score circles, then one hero (My day on an arc), Myra's band word in serif, her one line and one button.
 
+import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View, useWindowDimensions } from 'react-native';
@@ -17,7 +18,8 @@ import { useTasks } from '../lib/tasks';
 import { colors, font, glass, isLight, space, statusColor } from '../theme';
 import { DuskScene } from './DuskScene';
 import { emailName, start, what, whyLine } from './MyraPick';
-import { Serif } from './ui';
+import { CARD_ICON, Serif } from './ui';
+import { dayParts } from './TodayRings';
 import { PillarIcon } from './PillarIcon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -30,7 +32,7 @@ const PILLARS = [
 
 /** A score circle like Oura's top row: soft glass, the pillar's mark above a thin number, the name below. No coloured ring:
  *  it blends into the scene (founder, 19 Nov 2026). */
-function Chip({ pillar, value, label, onPress }: { pillar: 'body' | 'mind' | 'soul'; value: number | null; label: string; onPress: () => void }) {
+function Chip({ pillar, value, label, onPress, icon }: { pillar: string; value: number | null; label: string; onPress: () => void; icon?: React.ReactNode }) {
   const D = 74;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value == null ? '–' : Math.round(value)}/100`}
@@ -47,7 +49,7 @@ function Chip({ pillar, value, label, onPress }: { pillar: 'body' | 'mind' | 'so
           </Defs>
           <Circle cx={D / 2} cy={D / 2} r={D / 2} fill={`url(#chip-${pillar})`} />
         </Svg>
-        <PillarIcon pillar={pillar} size={19} />
+        {icon ?? <PillarIcon pillar={pillar as 'body' | 'mind' | 'soul'} size={19} />}
         <Text style={{ fontSize: 25, fontWeight: font.light, color: colors.ink, fontVariant: ['tabular-nums'], lineHeight: 29 }}>{value == null ? '–' : Math.round(value)}</Text>
       </View>
       <Text style={{ fontSize: 15, color: isLight ? colors.ink : 'rgba(255,255,255,0.88)', letterSpacing: 0.3 }}>{label}</Text>
@@ -141,6 +143,68 @@ export function TodayHero({ w }: { w: WellBeing }) {
           <Pressable onPress={notToday} accessibilityRole="button" hitSlop={10} style={{ marginTop: 12 }}>
             <Text style={{ color: colors.muted, fontSize: 14, textDecorationLine: 'underline' }}>{tr('Not today')}</Text>
           </Pressable>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+/** The top of Body, Mind and Soul, like Today's (founder, 7 Dec 2026): the pillar's parts as three score circles, the
+ *  pillar's score on the arc, and the one thing in this pillar with the most to win, with Start now, Ask Myra, Not today. */
+export function SectionHero({ pillar, w }: { pillar: 'body' | 'mind' | 'soul'; w: WellBeing }) {
+  const { session } = useAuth();
+  const { day, date, profile, days, update } = useHeal();
+  const [, tick] = useState(0);
+  useEffect(() => { const t = setInterval(() => tick(x => x + 1), 60_000); return () => clearInterval(t); }, []);
+  const now = new Date();
+  const hour = now.getHours() + now.getMinutes() / 60;
+  const isToday = date === todayISO();
+  const who = profile.me?.name?.trim().split(/\s+/)[0] || emailName(session?.user.email);
+  const parts = dayParts(w).filter(p => p.tab === pillar);
+  const total = w[pillar]?.total ?? null;
+  const step = isToday ? nextStep(day, profile, w, hour, skipCounts(days, date), pillar) : null;
+  const named = (t: string) => (who && isToday ? `${who}, ${lc(t)}` : t);
+  const name = pillar === 'body' ? tr('Body') : pillar === 'mind' ? tr('Mind') : tr('Soul');
+  const head = step ? what(step.id).replace(/\.$/, '') : isToday ? tr('All done here today') : tr('A look back');
+  const reason = step ? named(whyLine(step.id)) : isToday ? tr('Nothing more to win here today. Rest well.') : tr('Tap a circle to see that part.');
+  const pts = step ? Math.max(1, Math.round(step.gain / 3)) : 0;
+  const go = (card: string) => router.navigate({ pathname: `/${pillar}`, params: { card, at: String(Date.now()) } });
+  return (
+    <View style={{ marginTop: -space.sm, marginBottom: space.md }}>
+      <View style={{ flexDirection: 'row' }}>
+        {parts.map(p => (
+          <Chip key={p.id} pillar={pillar} value={p.of ? (p.got / p.of) * 100 : null} label={tr(p.label)} onPress={() => go(p.card)}
+            icon={<Ionicons name={(CARD_ICON[p.id] ?? 'ellipse-outline') as never} size={19} color={colors.ink} />} />
+        ))}
+      </View>
+      <View style={{ alignItems: 'center', marginTop: 22, gap: 6 }}>
+        <Pressable onPress={() => router.push({ pathname: '/trend', params: { card: pillar } })} accessibilityRole="button" style={{ alignItems: 'center' }}>
+          <Arc value={total ?? 0} />
+          <Text style={{ fontSize: 88, fontWeight: font.thin, color: colors.ink, lineHeight: 96, fontVariant: ['tabular-nums'], marginTop: 8 }}>{total == null ? '–' : Math.round(total)}</Text>
+          <Text style={{ fontSize: 13, letterSpacing: 2.6, fontWeight: '700', color: colors.ink, textTransform: 'uppercase' }}>
+            {name}{total != null ? <Text style={{ color: statusColor(band(total)) }}>{'  ·  '}{tr(band(total))}</Text> : null}
+          </Text>
+        </Pressable>
+        <Serif size={head.length > 20 ? 34 : 42} color={colors.ink} style={{ textAlign: 'center', marginTop: 12, ...SOFT_SHADOW }}>{head}</Serif>
+        <Text style={{ fontSize: 16, lineHeight: 24, color: colors.ink, textAlign: 'center', maxWidth: 330, ...SOFT_SHADOW }}>
+          {reason}{pts ? <Text style={{ color: colors.muted }}>{'  '}{tr('+{n} points', { n: pts })}</Text> : null}
+        </Text>
+        {step ? (
+          <>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+              <Pressable onPress={() => start(step)} accessibilityRole="button"
+                style={({ pressed }) => ({ backgroundColor: glass.fillSoft, borderRadius: 99, paddingVertical: 14, paddingHorizontal: 28, opacity: pressed ? 0.8 : 1 })}>
+                <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '600' }}>{tr('Start now')}</Text>
+              </Pressable>
+              <Pressable onPress={() => router.push({ pathname: '/myra', params: { from: pillar, q: tr('Why this next step?') } })} accessibilityRole="button"
+                style={({ pressed }) => ({ backgroundColor: glass.fillSoft, borderRadius: 99, paddingVertical: 14, paddingHorizontal: 24, opacity: pressed ? 0.8 : 1 })}>
+                <Text style={{ color: colors.ink, fontSize: 16, fontWeight: '600' }}>{tr('Ask Myra')}</Text>
+              </Pressable>
+            </View>
+            <Pressable onPress={() => update(d => { d.setAside = [...(d.setAside ?? []), step.id]; })} accessibilityRole="button" hitSlop={10} style={{ marginTop: 10 }}>
+              <Text style={{ color: colors.muted, fontSize: 14, textDecorationLine: 'underline' }}>{tr('Not today')}</Text>
+            </Pressable>
+          </>
         ) : null}
       </View>
     </View>

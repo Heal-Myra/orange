@@ -2,6 +2,8 @@
 // screenshot (with any sessions added by hand). Attention and Learning were removed (founder, 21 Oct 2026).
 // Scoring: Myra's focus tasks done 15 each (up to 30) + content diet 70, plus the Tao practice on Mind days.
 
+import { SectionHero } from '../../components/TodayHero';
+import { wellBeing } from '../../lib/scoring';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { ClassifyHelper } from '../../components/AiBits';
@@ -42,6 +44,7 @@ export default function Mind() {
 
   return (
     <Screen feedback="Mind">
+      <SectionHero pillar="mind" w={wellBeing(day, profile)} />
       {/* The score sits in the title bar now (founder, 4 Nov 2026). */}
 
       {/* "How do you feel today?" and the Habits card were removed (founder, 10 Nov 2026); habits due today now sit

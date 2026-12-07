@@ -90,9 +90,10 @@ export function skipCounts(days: Record<string, DayLog | undefined>, date: strin
 
 /** The one step: the most points to win, with steps that suit this hour counting half again. A step set aside today
  *  is left out; one set aside three or more times in two weeks counts half, so Myra learns what doesn't fit. */
-export function nextStep(d: DayLog, P: Profile, w: WellBeing, hour: number, skips: Record<string, number> = {}): Step | null {
+export function nextStep(d: DayLog, P: Profile, w: WellBeing, hour: number, skips: Record<string, number> = {}, pillar?: 'body' | 'mind' | 'soul'): Step | null {
   const pref = preferred(hour);
-  const all = candidates(d, P, w, hour).filter(x => !(d.setAside ?? []).includes(x.id));
+  // On Body, Mind or Soul the one thing comes from that pillar only (founder, 7 Dec 2026).
+  const all = candidates(d, P, w, hour).filter(x => !(d.setAside ?? []).includes(x.id) && (!pillar || x.pillar === pillar));
   if (!all.length) return null;
   const weight = (x: Step) => x.gain * (pref.includes(x.id) ? 1.5 : 1) * ((skips[x.id] ?? 0) >= 3 ? 0.5 : 1);
   return all.reduce((best, x) => (weight(x) > weight(best) ? x : best));
