@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Weekly activities on weekends only
+- Founder: Letting go and Your week, in your words (Soul) and the weekly Focus check (Mind) show only on Saturday and Sunday (`isWeekend`).
+
 ## 7 Dec 2026 — Tab tops merge like Today's
 - Founder: Today's top merged into the page; Body, Mind and Soul still showed a band. Their top is now see-through at rest and takes the sky's colour only once the page scrolls (`useMergedHeader`).
 

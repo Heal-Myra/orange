@@ -1,6 +1,7 @@
 // Soul / inner life (founder, 24 Oct 2026): Gratitude, Tao practice, Love, Daily Wisdom — 25 points each.
 // The eight-practices check and the Tao card were taken off Soul by the founder (20 Oct 2026); Tao now lives on Mind.
 
+import { isWeekend } from '../../lib/dates';
 import { useMergedHeader } from '../../lib/useMergedHeader';
 import { SectionHero } from '../../components/TodayHero';
 import { wellBeing } from '../../lib/scoring';
@@ -25,7 +26,8 @@ export default function Soul() {
       {/* The score sits in the title bar now (founder, 4 Nov 2026: "Soul" and "Soul today" said the same thing). */}
       {/* Gratitude journal (27 Oct 2026) replaces the Gratitude and Love cards; older days keep them. */}
       {journal ? <Anchor id="gratitude"><GratitudeJournal /></Anchor> : <Anchor id="gratitude"><GratitudeCard /></Anchor>}
-      {journal ? <Anchor id="letgo"><SoulExtras /></Anchor> : null}
+      {/* Weekly activities only on Saturday and Sunday (founder, 7 Dec 2026). */}
+      {journal && isWeekend(date) ? <Anchor id="letgo"><SoulExtras /></Anchor> : null}
       <Anchor id="tao"><TaoCard on="soul" /></Anchor>
       {journal ? null : <Anchor id="love"><LoveCard /></Anchor>}
       <Anchor id="wisdom"><VerseStudyCard /></Anchor>

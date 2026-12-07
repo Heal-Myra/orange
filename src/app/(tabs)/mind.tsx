@@ -2,6 +2,7 @@
 // screenshot (with any sessions added by hand). Attention and Learning were removed (founder, 21 Oct 2026).
 // Scoring: Myra's focus tasks done 15 each (up to 30) + content diet 70, plus the Tao practice on Mind days.
 
+import { isWeekend } from '../../lib/dates';
 import { useMergedHeader } from '../../lib/useMergedHeader';
 import { SectionHero } from '../../components/TodayHero';
 import { wellBeing } from '../../lib/scoring';
@@ -56,7 +57,7 @@ export default function Mind() {
       {/* Breathing & meditation moved here from Soul; Tao moved to Soul (founder, 24 Oct 2026). */}
       <CalmButton />
       <Anchor id="meditation"><MeditationTimer /></Anchor>
-      <Anchor id="focus"><FocusRow /></Anchor>
+      {isWeekend(date) ? <Anchor id="focus"><FocusRow /></Anchor> : null /* weekly, so Saturday and Sunday only (7 Dec 2026) */}
 
       <Anchor id="phone"><ScreenTimeCard>
         {/* Each session can be corrected (founder, 26 Oct 2026: 6 hours of YouTube was the TV): tap to change the minutes or
