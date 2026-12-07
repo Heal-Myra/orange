@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Body, Mind and Soul open like Today
+- Founder: each tab starts like Today: its three parts as score circles (Body: Food, Sleep, Movement; Mind: To-dos, Breathing, Phone; Soul: Gratitude, Daily Wisdom, Tao), the tab's score on the arc, and the one thing in that tab with the most impact, with Start now, Ask Myra and Not today (`SectionHero`; `nextStep` takes a pillar).
+
 ## 7 Dec 2026 — Body, Mind and Soul read as one page
 - Founder: the top band on Body, Mind and Soul was a separate dark strip. It now takes the sky's colour of the moment (the same as the page's top), so each tab reads as one page, like Today.
 
