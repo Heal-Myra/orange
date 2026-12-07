@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — One colour for the whole app, and a warmer afternoon
+- Founder (6 Dec, 3:55 pm): the score area was sky-light while the cards were black, and 4 pm should look warmer and brighter. Every page now follows the sky of the moment (deepened lower down so text stays readable), so cards take its tint; the afternoon turns warm and golden, deepening to golden hour before local sunset (`pageSky`, new afternoon keys in DuskScene).
+
 ## 6 Dec 2026 — One habit at a time, from any card; Myra adds things from chat (decision 0070)
 - Today shows one habit (21 days) and the next one waiting. "Make this a habit" on Food, Movement, Breathing, Gratitude, Wisdom and Tao; a habit made from a card ticks itself when you do it. A new habit while one runs starts after it, or replaces it.
 - Ask Myra to add a habit, a to-do, a meal in words, or a fast: she prepares a card with Add and No, and never says "done" before you tap Add.
