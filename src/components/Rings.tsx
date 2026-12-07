@@ -126,7 +126,9 @@ function ScoreBig({ score, max, trend }: { score: number | null | undefined; max
 
 export function RingPanel({ items, score, max, trend, sub }: { items: RingItem[]; score: number | null | undefined; max: number; trend?: string; sub?: string }) {
   // Oura-like redesign (decision 0063): a big thin score, then what made it, as bars; the rings stay for Calm Teal.
-  if (isGlass) return <View style={{ gap: 18, paddingVertical: 4 }}><ScoreBig score={score} max={max} trend={trend} /><Contributors items={items} /></View>;
+  if (isGlass) return <View style={{ gap: 18, paddingVertical: 4 }}><ScoreBig score={score} max={max} trend={trend} />
+    {sub ? <Text style={{ color: colors.muted, fontSize: 14, marginTop: -10 }}>{sub}</Text> : null}
+    {items.length ? <Contributors items={items} /> : null}</View>;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 4 }}>
       <RingTap trend={trend}><RingStack items={items} center={score == null ? '–' : fmt(score)} sub={sub ?? `of ${max}`} /></RingTap>

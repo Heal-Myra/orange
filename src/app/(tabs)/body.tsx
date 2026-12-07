@@ -61,7 +61,7 @@ export default function Body() {
   return (
     <Screen feedback="Body">
       <Anchor id="food"><MealPhoto snap={ask.snap ?? snap} typeIt={ask.type} right={<Score value={score?.nutrition} max={40} />} top={
-        <RingPanel trend="food" score={score?.nutrition} max={40} items={(() => {
+        <RingPanel trend="food" score={score?.nutrition} max={40} sub={foodOff ? tr('Your recent average') : undefined} items={foodOff ? [] : (() => {
           // Calories, carbs, protein, fat and fibre (founder, 3 Nov 2026: the score is fasting + early dinner + meals, but the
           // rings show the nutrients); carb and fat aims from the same mix as the table.
           const fib = fibreTarget(profile.kcal), aim = aimMix(profile.kcal, profile.protein, fib);
