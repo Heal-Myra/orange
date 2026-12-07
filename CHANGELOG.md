@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — "Dinner … before sleep" line hidden
+- Founder: hide the line on the Food card. It was guessed from the usual dinner and bed times and looked wrong on days without a logged dinner. The early-dinner part of the Food score is unchanged.
+
 ## 7 Dec 2026 — Body, Mind and Soul open like Today
 - Founder: each tab starts like Today: its three parts as score circles (Body: Food, Sleep, Movement; Mind: To-dos, Breathing, Phone; Soul: Gratitude, Daily Wisdom, Tao), the tab's score on the arc, and the one thing in that tab with the most impact, with Start now, Ask Myra and Not today (`SectionHero`; `nextStep` takes a pillar).
 

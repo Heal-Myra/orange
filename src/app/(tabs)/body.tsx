@@ -88,7 +88,7 @@ export default function Body() {
           </Text>
         ) : null}
         <MissedMeal onSnap={() => setAsk({ snap: String(Date.now()) })} onType={() => setAsk({ type: String(Date.now()) })} />
-        <FastStatus dinnerGap={v3?.dinnerGap} />
+        <FastStatus /* "Dinner … before sleep" hidden (founder, 7 Dec 2026) */ />
         {v3 ? <FoodPenalty v={v3} /> : null}
         <FastAsk />
         <CareNote part="food" />
