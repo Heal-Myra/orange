@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Top of My Game, part of one flow
+- Founder: Top of My Game looked apart. It is now laid out like the habit card (trophy in a circle, title, one status line; tap for all records), and Today's Ganga scene fades into the page's own sky instead of a dark band, so the cards below sit on one page.
+
 ## 7 Dec 2026 — Information fast from Myra's chat
 - Founder: the "Start an information fast" button on the Phone card is removed; ask Myra ("start an information fast till morning") and tap Add on her card. A fast in progress still shows on the Phone card with End the fast.
 
