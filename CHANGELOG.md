@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Logo: thick ring kept for the consumer feedback round
+- Founder: keep the current orange; the thick orange ring on dark goes into the consumer feedback round with the whole app (docs/design/icon-options/README.md).
+
 ## 7 Dec 2026 — "Dinner … before sleep" line hidden
 - Founder: hide the line on the Food card. It was guessed from the usual dinner and bed times and looked wrong on days without a logged dinner. The early-dinner part of the Food score is unchanged.
 

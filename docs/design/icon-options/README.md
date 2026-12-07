@@ -10,3 +10,7 @@ these options then as a starting point." Reminder set for Mon 30 Nov 2026.
   variants with an orange smile.
 - To apply one: regenerate assets/icon.png, Android adaptive icon and favicon from it (see commit cc10320 and its revert),
   then an App Store build.
+
+## Decision, 7 Dec 2026 (founder)
+Keep the current orange icon for now. The thick orange ring on dark (icon-ring-40.png; no leaf, same smile) is the
+candidate to test with consumers when the whole app goes out for feedback: show both icons and ask which they prefer.
