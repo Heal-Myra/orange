@@ -2,6 +2,7 @@
 // screenshot (with any sessions added by hand). Attention and Learning were removed (founder, 21 Oct 2026).
 // Scoring: Myra's focus tasks done 15 each (up to 30) + content diet 70, plus the Tao practice on Mind days.
 
+import { useMergedHeader } from '../../lib/useMergedHeader';
 import { SectionHero } from '../../components/TodayHero';
 import { wellBeing } from '../../lib/scoring';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -22,6 +23,7 @@ import { tr } from '../../lib/i18n';
 const PLATFORMS = ['Instagram', 'YouTube', 'WhatsApp', 'Facebook', 'X', 'LinkedIn', 'Other'];
 
 export default function Mind() {
+  const onScrollY = useMergedHeader(); // the top band merges into the page, like Today (7 Dec 2026)
   const { day, days, date, profile, update } = useHeal();
   // The Phone activity list belongs to yesterday when looking at today (founder, 27 Oct 2026).
   const phoneDate = phoneDayFor(date);
@@ -43,7 +45,7 @@ export default function Mind() {
   };
 
   return (
-    <Screen feedback="Mind">
+    <Screen feedback="Mind" onScrollY={onScrollY}>
       <SectionHero pillar="mind" w={wellBeing(day, profile)} />
       {/* The score sits in the title bar now (founder, 4 Nov 2026). */}
 

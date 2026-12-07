@@ -1,6 +1,7 @@
 // Body: one Food card (photo, speak, type; Type falls back to IFCT 2017 search without AI), then Sleep, then Movement (founder's priority).
 // Milestone 3 replaces typing steps and sleep with automatic HealthKit / Health Connect sync.
 
+import { useMergedHeader } from '../../lib/useMergedHeader';
 import { SectionHero } from '../../components/TodayHero';
 import { wellBeing } from '../../lib/scoring';
 import { useState } from 'react';
@@ -37,6 +38,7 @@ import { FastAsk, FastStatus, FoodPenalty, fastRing, foodV3Of, useFast } from '.
 import { FOOD_V3_FROM } from '../../lib/fasting';
 
 export default function Body() {
+  const onScrollY = useMergedHeader(); // the top band merges into the page, like Today (7 Dec 2026)
   // projectheal://snap (Siri, Action Button, Back Tap; founder, 6 Nov 2026) opens here and starts the meal camera.
   const { snap } = useLocalSearchParams<{ snap?: string }>();
   const { day, date, profile, update, setProfile, days } = useHeal();
@@ -61,7 +63,7 @@ export default function Body() {
   const dq = date >= DEVICE_QUALITY_FROM ? deviceQuality(st, day.sleep.hours) : null; // from the ring or watch (15 Nov 2026)
 
   return (
-    <Screen feedback="Body">
+    <Screen feedback="Body" onScrollY={onScrollY}>
       <SectionHero pillar="body" w={wellBeing(day, profile)} />
       <Anchor id="food"><MealPhoto snap={ask.snap ?? snap} typeIt={ask.type} right={<Score value={score?.nutrition} max={40} />} top={
         <RingPanel trend="food" score={score?.nutrition} max={40} sub={foodOff ? tr('Your recent average') : undefined} items={foodOff ? [] : (() => {

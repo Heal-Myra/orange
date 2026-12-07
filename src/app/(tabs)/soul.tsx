@@ -1,6 +1,7 @@
 // Soul / inner life (founder, 24 Oct 2026): Gratitude, Tao practice, Love, Daily Wisdom — 25 points each.
 // The eight-practices check and the Tao card were taken off Soul by the founder (20 Oct 2026); Tao now lives on Mind.
 
+import { useMergedHeader } from '../../lib/useMergedHeader';
 import { SectionHero } from '../../components/TodayHero';
 import { wellBeing } from '../../lib/scoring';
 import { GratitudeCard, VerseStudyCard } from '../../components/SoulCards';
@@ -14,11 +15,12 @@ import { useHeal } from '../../lib/store';
 import { tr } from '../../lib/i18n';
 
 export default function Soul() {
+  const onScrollY = useMergedHeader(); // the top band merges into the page, like Today (7 Dec 2026)
   const { day, date, profile } = useHeal();
   const journal = date >= JOURNAL_FROM;
   const score = soulScore(day, profile);
   return (
-    <Screen feedback="Soul">
+    <Screen feedback="Soul" onScrollY={onScrollY}>
       <SectionHero pillar="soul" w={wellBeing(day, profile)} />
       {/* The score sits in the title bar now (founder, 4 Nov 2026: "Soul" and "Soul today" said the same thing). */}
       {/* Gratitude journal (27 Oct 2026) replaces the Gratitude and Love cards; older days keep them. */}
