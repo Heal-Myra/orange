@@ -12,8 +12,8 @@ import { runRecords } from '../lib/runRecords';
 import { nextFor } from '../lib/ladder';
 import { useRuns } from '../lib/useRuns';
 import { useHeal } from '../lib/store';
-import { Card } from './ui';
-import { CARD_TINT, colors } from '../theme';
+import { Card, CardHead } from './ui';
+import { CARD_TINT, colors, isGlass } from '../theme';
 
 const date = (iso: string, o: Intl.DateTimeFormatOptions) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString(locale(), o); };
 
@@ -41,11 +41,17 @@ export function RecordsCard() {
   const close = useMemo(() => (r ? null : closeToRecord(days, profile, today)), [r, days, profile, today]);
   // Founder, 1 Nov 2026: a card named "Top of My Game", a gold trophy (option 2) and one line (option 8).
   return (
-    <Card tint={CARD_TINT.records} style={{ gap: 10, paddingHorizontal: 16, paddingVertical: 14 }}>
+    // In the glass look it is laid out like the habit card: an icon in a circle, the name, one status word (founder,
+    // 7 Dec 2026: "neat, part of one flow"), with no gold wash of its own.
+    <Card tint={isGlass ? undefined : CARD_TINT.records} style={isGlass ? undefined : { gap: 10, paddingHorizontal: 16, paddingVertical: 14 }}>
+      {isGlass ? (
+        <CardHead icon="trophy-outline" title={tr('Top of My Game')} status={r ? tr('New best') : close ? tr('Close to a record') : tr('Fresh chance today')} onPress={() => router.push('/records')} />
+      ) : (
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={{ fontSize: 18, fontWeight: '700', color: colors.ink }}>{tr('Top of My Game')}</Text>
         <Pressable onPress={() => router.push('/records')} hitSlop={10} accessibilityRole="button"><Text style={{ color: colors.accent, fontWeight: '600', fontSize: 13 }}>{tr('All')} ›</Text></Pressable>
       </View>
+      )}
       {r ? (
         <View style={{ gap: 2 }}>
           <RecordRow r={r} today={today} />

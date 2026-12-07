@@ -2257,4 +2257,7 @@ export const HI: Record<string, string> = {
   "Information fast started. Enjoy the quiet.": "सूचना उपवास शुरू। शांति का आनंद लें।",
   "For {n} hours": "{n} घंटे के लिए",
   "Until tomorrow morning": "कल सुबह तक",
+  "New best": "नया सर्वश्रेष्ठ",
+  "Close to a record": "रिकॉर्ड के क़रीब",
+  "Fresh chance today": "आज नया मौक़ा",
 };

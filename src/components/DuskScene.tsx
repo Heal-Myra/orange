@@ -2,7 +2,7 @@
 // nothing to license. Dawn, day, dusk and night skies; the far bank with temple spires; the river with the light's
 // reflection; at dusk and night a few floating diyas. It fades into the page's dark at the bottom so cards stay clean.
 
-import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Mask, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { colors } from '../theme';
 
 /** The sky through the day (founder, 23 Nov 2026: "change the sky color as the day progresses", like Oura's morning
@@ -66,10 +66,15 @@ export function DuskScene({ height, hour, width, pastel }: { height: number; hou
         <LinearGradient id="driver" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={d} stopOpacity="0.55" /><Stop offset="0.5" stopColor={b} stopOpacity="0.45" /><Stop offset="1" stopColor={a} stopOpacity="0.3" />
         </LinearGradient>
+        {/* The scene fades out into the page's own sky, so the cards below sit on one page (founder, 7 Dec 2026). */}
         <LinearGradient id="dfade" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={colors.bg} stopOpacity="0" /><Stop offset="0.55" stopColor={colors.bg} stopOpacity="0.75" /><Stop offset="1" stopColor={colors.bg} stopOpacity="1" />
+          <Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" /><Stop offset="0.8" stopColor="#FFFFFF" stopOpacity="1" /><Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
         </LinearGradient>
+        <Mask id="dmask" x="0" y="0" width="390" height={H} maskUnits="userSpaceOnUse">
+          <Rect x="0" y="0" width="390" height={H} fill="url(#dfade)" />
+        </Mask>
       </Defs>
+      <G mask="url(#dmask)">
       <Rect x="0" y="0" width="390" height={H} fill="url(#dsky)" />
       <Circle cx={sunX} cy={horizon - 18} r="150" fill="url(#dglow)" />
       <Circle cx={sunX} cy={horizon - 18} r={k.night ? 9 : 12} fill={glow} opacity={k.clouds > 0.3 ? 0.55 : 0.85} />
@@ -98,7 +103,7 @@ export function DuskScene({ height, hour, width, pastel }: { height: number; hou
         <G key={i}><Circle cx={x} cy={y} r="7" fill="#FFB060" opacity={0.18} /><Circle cx={x} cy={y} r="1.8" fill="#FFD08A" /></G>
       )) : null}
       <Rect x="0" y="0" width="390" height={H} fill="#0E0F14" opacity={k.veil} />
-      <Rect x="0" y={H * 0.62} width="390" height={H * 0.38} fill="url(#dfade)" />
+      </G>
     </Svg>
   );
 }
