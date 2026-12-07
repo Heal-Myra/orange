@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Tab tops merge like Today's
+- Founder: Today's top merged into the page; Body, Mind and Soul still showed a band. Their top is now see-through at rest and takes the sky's colour only once the page scrolls (`useMergedHeader`).
+
 ## 7 Dec 2026 — Logo: thick ring kept for the consumer feedback round
 - Founder: keep the current orange; the thick orange ring on dark goes into the consumer feedback round with the whole app (docs/design/icon-options/README.md).
 
