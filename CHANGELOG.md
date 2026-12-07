@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — Information fast from Myra's chat
+- Founder: the "Start an information fast" button on the Phone card is removed; ask Myra ("start an information fast till morning") and tap Add on her card. A fast in progress still shows on the Phone card with End the fast.
+
 ## 7 Dec 2026 — Weekly activities on weekends only
 - Founder: Letting go and Your week, in your words (Soul) and the weekly Focus check (Mind) show only on Saturday and Sunday (`isWeekend`).
 

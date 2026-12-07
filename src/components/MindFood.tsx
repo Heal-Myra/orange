@@ -75,25 +75,7 @@ export function InfoFast() {
       </View>
     );
   }
-  return (
-    <View style={{ gap: 8 }}>
-      {/* A soft pastel button (founder, 31 Oct 2026). */}
-      {!choosing ? (
-        <Pressable onPress={() => setChoosing(true)} accessibilityRole="button"
-          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 13, borderRadius: 99, backgroundColor: PASTEL.sky + '2E', opacity: pressed ? 0.8 : 1 })}>
-          <Ionicons name="moon-outline" size={18} color={SKY_INK} />
-          <Text style={{ color: SKY_INK, fontWeight: '700', fontSize: 16 }}>{tr('Start an information fast')}</Text>
-        </Pressable>
-      ) : (
-        <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-          {CHOICES.map(c => (
-            <Pressable key={c.label} onPress={() => start(c.h)} style={{ paddingVertical: 8, paddingHorizontal: 12, borderRadius: 99, backgroundColor: PASTEL.sky + '2E' }}>
-              <Text style={{ color: SKY_INK, fontWeight: '600' }}>{tr(c.label)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      )}
-      {f?.ended || (f && Date.parse(f.until) <= Date.now()) ? <Note>{tr('Information fast done today. Lovely.')}</Note> : null}
-    </View>
-  );
+  // The start button is gone (founder, 7 Dec 2026): ask Myra in chat ("start an information fast till morning");
+  // only a fast in progress shows here.
+  return null;
 }

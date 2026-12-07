@@ -2254,4 +2254,7 @@ export const HI: Record<string, string> = {
   "All done here today": "आज यहाँ सब हो गया",
   "Nothing more to win here today. Rest well.": "आज यहाँ और कुछ पाना बाकी नहीं। आराम करें।",
   "Tap a circle to see that part.": "वह हिस्सा देखने के लिए गोले पर टैप करें।",
+  "Information fast started. Enjoy the quiet.": "सूचना उपवास शुरू। शांति का आनंद लें।",
+  "For {n} hours": "{n} घंटे के लिए",
+  "Until tomorrow morning": "कल सुबह तक",
 };
