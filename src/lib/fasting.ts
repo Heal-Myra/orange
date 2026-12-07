@@ -52,7 +52,7 @@ export function fastHoursOf(d: DayLog, h: FastHabit, now: Date = new Date()): { 
 export const fastPoints = (hours: number, h: FastHabit) => FAST_POINTS * Math.max(0, Math.min(1, hours / h.hours));
 
 /** "12½" for 12.5 hours. */
-export const fmtHours = (x: number) => { const r = Math.round(x * 2) / 2; return Number.isInteger(r) ? String(r) : `${Math.floor(r)}½`; };
+export const fmtHours = (x: number) => { const r = Math.round(x * 2) / 2; return Number.isInteger(r) ? String(r) : (Math.floor(r) ? `${Math.floor(r)}½` : "½"); }; // "½", not "0½" (7 Dec 2026)
 
 // ---------- Food from 3 Nov 2026 (founder): Fasting 20 % + Dinner time 20 % + Quality and quantity 60 %, minus up to
 // 10 % when carbs or fat give more of the calories than recommended (a graded penalty). Out of 40. ----------

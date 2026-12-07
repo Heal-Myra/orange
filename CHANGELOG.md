@@ -1,5 +1,8 @@
 # Changelog
 
+## 7 Dec 2026 — "Make this a habit" rows removed
+- Founder: on second thought, the row on every card did not make sense; habits come from Myra's chat (and repeating to-dos). One habit at a time stays (decision 0070, updated).
+
 ## 7 Dec 2026 — One colour for the whole app, and a warmer afternoon
 - Founder (6 Dec, 3:55 pm): the score area was sky-light while the cards were black, and 4 pm should look warmer and brighter. Every page now follows the sky of the moment (deepened lower down so text stays readable), so cards take its tint; the afternoon turns warm and golden, deepening to golden hour before local sunset (`pageSky`, new afternoon keys in DuskScene).
 

@@ -2,7 +2,6 @@
 // Each practice belongs to Mind or Soul (src/lib/tao.ts). The full card shows on that tab;
 // the other tab shows a one-line pointer.
 
-import { MakeHabit } from './MakeHabit';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -87,7 +86,6 @@ export function TaoCard({ on }: { on: 'mind' | 'soul' }) {
         </View>
       ) : null}
       <MyraLine card="tao" />
-      {on === 'soul' ? <MakeHabit link="tao" title={tr('Live one line of the Tao daily')} /> : null}
     </Card>
   );
 }

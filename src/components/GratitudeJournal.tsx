@@ -2,7 +2,6 @@
 // and colours: I'm thankful for (three), Made me laugh, I was kind to (Love), Best part of my day. It replaces the
 // Gratitude and Love cards. Points from 5 Nov 2026 (of 60): thankful for three things 20 %, best part of my day 20 %,
 // I was kind to 30 %, made me laugh 30 % (src/lib/scoring.ts journalParts).
-import { MakeHabit } from './MakeHabit';
 import { Pressable, TextInput, Text, View } from 'react-native';
 import { tr } from '../lib/i18n';
 import { filledText, journalParts, soulScore, soulWeights } from '../lib/scoring';
@@ -120,7 +119,6 @@ export function GratitudeJournal() {
       {hint('best', !bestOk)}
 
       <MyraLine card="gratitude" />
-      <MakeHabit link="gratitude" title={tr('Gratitude journal daily')} />
     </Card>
   );
 }

@@ -2,7 +2,6 @@
 // then choose your way: the 10-day Dhamma path, guided (Myra's voice) or on my own (a quiet timer). While the Dhamma
 // path runs, the three ways still show (founder, 5 Nov 2026); the Dhamma tile opens today's step.
 
-import { MakeHabit } from './MakeHabit';
 import { MyraLine } from './MyraLine';
 import { PASTEL, RingStack } from './Rings';
 import { router } from 'expo-router';
@@ -154,7 +153,6 @@ export function MeditationTimer() {
       {!sitting ? <TodaySessions /> : null}
       {profile.me && way && way !== 'dhamma' ? <GoalRow /> : null}
       <MyraLine card="meditation" />
-      <MakeHabit link="meditation" title={tr('Breathe or meditate daily')} />
     </Card>
   );
 }

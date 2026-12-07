@@ -11,3 +11,6 @@ Date: 4–6 Dec 2026 · Decided by: founder
 
 ## Why
 Founder, 4 Dec 2026: Myra said "Done" for a habit she could not add; habits can come from Body, Mind or Soul, and building one at a time keeps it calm and doable.
+
+## Update, 7 Dec 2026
+The "Make this a habit" rows on the cards were removed at the founder's request: habits come from Myra's chat and repeating to-dos. A habit's `link` (ticks itself) stays in the code for later use.
