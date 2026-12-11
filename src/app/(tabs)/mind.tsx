@@ -5,6 +5,7 @@
 import { isWeekend } from '../../lib/dates';
 import { useMergedHeader } from '../../lib/useMergedHeader';
 import { SectionHero } from '../../components/TodayHero';
+import { MentalStressCard } from '../../components/StressCards';
 import { wellBeing } from '../../lib/scoring';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
@@ -55,6 +56,8 @@ export default function Mind() {
       <Anchor id="tasks"><TasksCard /></Anchor>
 
       {/* Breathing & meditation moved here from Soul; Tao moved to Soul (founder, 24 Oct 2026). */}
+      {/* Mental stress (decision 0072): the heart up while the body is still; an estimate the person can confirm. */}
+      <MentalStressCard />
       <Anchor id="meditation"><MeditationTimer /></Anchor>
       {isWeekend(date) ? <Anchor id="focus"><FocusRow /></Anchor> : null /* weekly, so Saturday and Sunday only (7 Dec 2026) */}
 

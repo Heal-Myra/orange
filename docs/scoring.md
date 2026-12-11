@@ -99,3 +99,6 @@ The Gratitude journal filled Soul too easily. From 16 Nov 2026 Soul = **Gratitud
 ## Readiness (separate, not in Body or My day; decision 0071)
 Sleep 35 + HRV 25 + resting heart 25 + breathing and temperature 15, each against the person's own usual (28 nights,
 at least 4); parts still learning are left out and the rest re-weighted. See `src/lib/readiness.ts`.
+
+## Physical and mental stress (separate, not scored; decision 0072)
+Read from 15-minute heart rate and steps against resting heart rate; see `src/lib/stress.ts`. Neither changes any score.

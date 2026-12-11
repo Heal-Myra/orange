@@ -120,6 +120,7 @@ export interface DayLog {
     forgave?: boolean;      // the weekly forgiveness practice, done today (+5 Soul; 16 Nov 2026)
     reflection?: { proud?: string; hard?: string; next?: string }; // Sunday voice reflection, in Myra's words (16 Nov 2026)
   };
+  stressCheck?: { slot: number; felt: boolean; at: string }; // the person's answer to "Felt stressed around …?" (decision 0072)
   // Myra recommends. part = part of the day it was made for; sig = fingerprint of the day's data it was made from.
   guidance?: { headline: string; body: string[]; mind: string[]; soul: string[]; focus?: string[]; cards?: { body?: string; mind?: string; soul?: string }; pick?: 'body' | 'mind' | 'soul'; at: string; part?: string; sig?: string; lang?: string; fasting?: boolean; feel?: string };
 }

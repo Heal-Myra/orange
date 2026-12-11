@@ -1,5 +1,10 @@
 # Changelog
 
+## 11 Dec 2026 — Physical stress on Body, mental stress on Mind (decision 0072)
+- **Body › Physical stress** (after Readiness): minutes your heart worked hard while you moved (runs, brisk walks, stairs), the day from 6 am to 10 pm as small bars, your hardest stretch, and whether today's effort suits this morning's readiness.
+- **Mind › Mental stress** (an estimate): time your heart was up while you sat still, and restful time, as bars across the day. It asks "Felt stressed around 3:15 pm?" so Myra can learn your own pattern, and offers a 2-minute breath on a busy day.
+- After a run, the minutes your heart is still settling count as physical, never as mental stress.
+
 ## 11 Dec 2026 — Readiness on the Body page, and the feedback sandwich (decision 0071)
 - New **Readiness** card, first under the Body gauge: a number out of 100 from last night's sleep, HRV, resting heart rate, breathing and temperature, each compared with your own usual, with what each part saw and Myra's line on what kind of day your body is ready for. Its own number; it does not change the Body score.
 - Until there are 4 nights to learn from, the card says it is learning your usual.

@@ -24,6 +24,7 @@ import { MealRow } from '../../components/MealRow';
 import { CareNote } from '../../components/CareCard';
 import { FaceCard } from '../../components/FaceCard';
 import { ReadinessCard } from '../../components/ReadinessCard';
+import { PhysicalStressCard } from '../../components/StressCards';
 import { AirRow } from '../../components/AirLine';
 import { PASTEL, RingPanel } from '../../components/Rings';
 const pctOf = (v: number, aim: number) => `${aim ? Math.round((v / aim) * 100) : 0}%`;
@@ -68,6 +69,8 @@ export default function Body() {
       <SectionHero pillar="body" w={wellBeing(day, profile)} />
       {/* Readiness (decision 0071): is the body recovered enough for today? First under the gauge; its own number. */}
       <ReadinessCard />
+      {/* Physical stress (decision 0072): the heart working because the body moves, against this morning's readiness. */}
+      <PhysicalStressCard />
       <Anchor id="food"><MealPhoto snap={ask.snap ?? snap} typeIt={ask.type} right={<Score value={score?.nutrition} max={40} />} top={
         <RingPanel trend="food" score={score?.nutrition} max={40} sub={foodOff ? tr('Your recent average') : undefined} items={foodOff ? [] : (() => {
           // Calories, carbs, protein, fat and fibre (founder, 3 Nov 2026: the score is fasting + early dinner + meals, but the
