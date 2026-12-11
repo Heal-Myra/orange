@@ -1,5 +1,8 @@
 # Changelog
 
+## 11 Dec 2026 — Three slow practices for Energy, Calm and Focus (decision 0073)
+- Founder: calmer, slower breathing, from public texts. Energy, Calm and Focus each give three practices in a row (three rounds of 1½ min with ½ min rest; ½ min between practices; about 18 min). Myra's mix slows Anulom Vilom to 4 in, 8 out and Kapalbhati to about 40 a minute. The session start screen shows only the cautions that apply.
+
 ## 11 Dec 2026 — Physical stress on Body, mental stress on Mind (decision 0072)
 - **Body › Physical stress** (after Readiness): minutes your heart worked hard while you moved (runs, brisk walks, stairs), the day from 6 am to 10 pm as small bars, your hardest stretch, and whether today's effort suits this morning's readiness.
 - **Mind › Mental stress** (an estimate): time your heart was up while you sat still, and restful time, as bars across the day. It asks "Felt stressed around 3:15 pm?" so Myra can learn your own pattern, and offers a 2-minute breath on a busy day.
