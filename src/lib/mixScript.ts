@@ -4,7 +4,7 @@
 // pace of the quick breaths, a gentle chime marks each nostril switch, the breath circle follows every breath, and a
 // tanpura plays underneath. Daytime only; at night, when unwell, or with a care plan the calmer plan in pranayama.ts runs.
 
-export type MixPart = 'arrive' | 'bhastrika' | 'kapalbhati' | 'anulom' | 'bhramari' | 'om' | 'still' | 'close';
+export type MixPart = 'arrive' | 'bhastrika' | 'kapalbhati' | 'anulom' | 'bhramari' | 'om' | 'still' | 'close' | 'belly' | 'box' | 'ujjayi' | 'rest';
 export interface MixEvent {
   at: number;                       // seconds from the start
   part: MixPart;
@@ -26,13 +26,17 @@ export const MIX_SOURCES: Record<MixPart, string> = {
   om: 'Mandukya Upanishad: A-U-M',
   still: 'Ayush Common Yoga Protocol: Dhyana',
   close: '',
+  belly: 'Ayush Common Yoga Protocol: slow, steady, controlled breathing',
+  box: 'Sama vritti (equal breath), held gently',
+  ujjayi: 'Hatha Yoga Pradipika 2.51–53; Ayush guidance: slow, never forced',
+  rest: '',
 };
 
 /** Rounds by session length (15 minutes is the approved script; 10 and 5 are shorter versions of it). */
 function sizes(minutes: number) {
-  if (minutes >= 15) return { arrive: 3, bhastrika: 3, kapal: 3, anulom: 11, bhramari: 10, oms: 3, still: 60 };
-  if (minutes >= 10) return { arrive: 3, bhastrika: 2, kapal: 2, anulom: 7, bhramari: 6, oms: 3, still: 45 };
-  return { arrive: 2, bhastrika: 1, kapal: 1, anulom: 4, bhramari: 4, oms: 1, still: 25 };
+  if (minutes >= 15) return { arrive: 3, bhastrika: 3, kapal: 3, anulom: 8, bhramari: 10, oms: 3, still: 60 }; // fewer, slower Anulom rounds (7 Dec 2026)
+  if (minutes >= 10) return { arrive: 3, bhastrika: 2, kapal: 2, anulom: 5, bhramari: 6, oms: 3, still: 45 };
+  return { arrive: 2, bhastrika: 1, kapal: 1, anulom: 3, bhramari: 4, oms: 1, still: 25 };
 }
 
 export function mixScript(minutes: number): { events: MixEvent[]; total: number } {
@@ -57,23 +61,23 @@ export function mixScript(minutes: number): { events: MixEvent[]; total: number 
   }
 
   // Kapalbhati: quick pushes out from the belly, about one a second, rounds of 30 (Ayush CYP).
-  add({ part: 'kapalbhati', say: 'Kapalbhati. Push the breath out from the belly, about one a second. The breath in comes by itself.', show: 'Kapalbhati' }, 9);
+  add({ part: 'kapalbhati', say: 'Kapalbhati. Push the breath out gently from the belly, slowly and evenly. The breath in comes by itself.', show: 'Kapalbhati' }, 9);
   for (let r = 0; r < n.kapal; r++) {
     add({ part: 'kapalbhati', say: r === 0 ? 'Round one. Begin.' : r === 1 ? 'Round two. Begin.' : 'Round three. Begin.', show: ['Round 1', 'Round 2', 'Round 3'][r] }, 3);
-    for (let b = 0; b < 30; b++) add({ part: 'kapalbhati', tick: true, show: 'Out', circle: { to: 0.6, secs: 1 } }, 1);
+    for (let b = 0; b < 30; b++) add({ part: 'kapalbhati', tick: true, show: 'Out', circle: { to: 0.6, secs: 1 } }, 1.5); // about 40 a minute, the calm end of Ayush's 40–60 (founder, 7 Dec 2026)
     add({ part: 'kapalbhati', chime: true, say: 'Stop. One deep breath in. Slowly out. Rest.', show: 'Deep breath in', circle: { to: 1, secs: 4 } }, 4);
     add({ part: 'kapalbhati', show: 'Slowly out', circle: { to: 0.55, secs: 6 } }, 6);
     add({ part: 'kapalbhati', show: 'Rest', circle: { to: 0.7, secs: 2 } }, 8);
   }
 
-  // Anulom Vilom: nasagra mudra; in left 4, out right 6, in right 4, out left 6. Words for two rounds, then the chime.
+  // Anulom Vilom: nasagra mudra; in left 4, out right 8, in right 4, out left 8. Words for two rounds, then the chime.
   add({ part: 'anulom', say: 'Anulom Vilom. Right hand: thumb by the right nostril, ring finger by the left. Breathe slowly, never forced. Close the right nostril.', show: 'Anulom Vilom' }, 12);
   for (let r = 0; r < n.anulom; r++) {
     const talk = r < 2;
     add({ part: 'anulom', side: 'left', chime: !talk && r > 0, say: talk ? 'In through the left.' : undefined, show: 'In · left', circle: { to: 1, secs: 4 } }, 4);
-    add({ part: 'anulom', side: 'right', chime: !talk, say: talk ? 'Out through the right.' : undefined, show: 'Out · right', circle: { to: 0.55, secs: 6 } }, 6);
+    add({ part: 'anulom', side: 'right', chime: !talk, say: talk ? 'Out through the right.' : undefined, show: 'Out · right', circle: { to: 0.55, secs: 8 } }, 8); // 4 in, 8 out (founder, 7 Dec 2026: calmer)
     add({ part: 'anulom', side: 'right', say: talk ? 'In through the right.' : undefined, show: 'In · right', circle: { to: 1, secs: 4 } }, 4);
-    add({ part: 'anulom', side: 'left', chime: !talk, say: talk ? 'Out through the left.' : undefined, show: 'Out · left', circle: { to: 0.55, secs: 6 } }, 6);
+    add({ part: 'anulom', side: 'left', chime: !talk, say: talk ? 'Out through the left.' : undefined, show: 'Out · left', circle: { to: 0.55, secs: 8 } }, 8);
   }
 
   // Bhramari: in 4, a long even hum 9. Words for two rounds, then silence with the circle.
@@ -99,4 +103,4 @@ export function mixScript(minutes: number): { events: MixEvent[]; total: number 
 /** Every line Myra speaks or shows, for the voice to be made ready before the session starts. */
 export const mixLines = (minutes: number) => Array.from(new Set(mixScript(minutes).events.flatMap(e => [e.say, e.show]).filter((x): x is string => !!x)));
 export const MIX_PARTS: MixPart[] = ['arrive', 'bhastrika', 'kapalbhati', 'anulom', 'bhramari', 'om', 'still', 'close'];
-export const MIX_NAMES: Record<MixPart, string> = { arrive: 'Arrive', bhastrika: 'Bhastrika', kapalbhati: 'Kapalbhati', anulom: 'Anulom Vilom', bhramari: 'Bhramari', om: 'Om', still: 'Stillness', close: 'Close' };
+export const MIX_NAMES: Record<MixPart, string> = { arrive: 'Arrive', bhastrika: 'Bhastrika', kapalbhati: 'Kapalbhati', anulom: 'Anulom Vilom', bhramari: 'Bhramari', om: 'Om', still: 'Stillness', close: 'Close', belly: 'Belly breathing', box: 'Box breathing', ujjayi: 'Ujjayi', rest: 'Rest' };

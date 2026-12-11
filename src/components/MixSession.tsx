@@ -22,10 +22,11 @@ type Player = ReturnType<NonNullable<typeof Audio>['createAudioPlayer']>;
 const C = { bg: '#C4E4F8', ring: '#A9D3EE', ink: '#111111', muted: '#41606E', glow: '#E0794F', calm: '#2F86B5' };
 const CAUTION = 'Bhastrika and Kapalbhati are strong breaths: skip them with heart problems, high blood pressure, dizziness, hernia, ulcers, pregnancy or right after a meal. Skip Bhramari with an ear or nose infection. Never force the breath; stop if dizzy.';
 
-export function MixSession({ minutes, gLang }: { minutes: number; gLang: string }) {
+export function MixSession({ minutes, gLang, set, setName }: { minutes: number; gLang: string; set?: { events: MixEvent[]; total: number; lines: string[] }; setName?: string }) {
   const { update } = useHeal();
-  const { events, total } = useMemo(() => mixScript(minutes), [minutes]);
-  const lines = useMemo(() => mixLines(minutes), [minutes]);
+  // A three-practice set for an aim plays in the same player (founder, 11 Dec 2026).
+  const { events, total } = useMemo(() => set ?? mixScript(minutes), [minutes, set]);
+  const lines = useMemo(() => set?.lines ?? mixLines(minutes), [minutes, set]);
   const { say, loading: translating } = useGuideText(gLang, lines);
   const spoken = useMemo(() => (translating ? [] : events.filter(e => e.say).map(e => say(e.say!))), [events, translating, gLang]); // eslint-disable-line react-hooks/exhaustive-deps
   const { preparing } = useServerVoice(gLang, Array.from(new Set(spoken)), !translating);
@@ -64,7 +65,7 @@ export function MixSession({ minutes, gLang }: { minutes: number; gLang: string 
   const save = () => {
     if (saved.current) return;
     const m = Math.round(played.current / 60000);
-    if (m > 0) { saved.current = true; update(d => addSession(d, 'guided', "Myra's mix", m)); }
+    if (m > 0) { saved.current = true; update(d => addSession(d, 'guided', setName ?? "Myra's mix", m)); }
   };
 
   // One clock for the whole session; events fire when their time comes, pausing stops the clock and the tanpura.
@@ -98,10 +99,11 @@ export function MixSession({ minutes, gLang }: { minutes: number; gLang: string 
       </View>
       {!started ? (
         <View style={{ flex: 1, paddingHorizontal: 28, justifyContent: 'center', gap: 14 }}>
-          <Text style={{ color: C.ink, fontSize: 30, fontWeight: '600' }}>{tr("Myra's mix")}</Text>
-          <Text style={{ color: C.muted, fontSize: 16, lineHeight: 23 }}>{tr('{n} minutes', { n: Math.round(total / 60) })} · {parts.map(p => tr(MIX_NAMES[p])).join(' → ')}</Text>
+          <Text style={{ color: C.ink, fontSize: 30, fontWeight: '600' }}>{tr(setName ?? "Myra's mix")}</Text>
+          <Text style={{ color: C.muted, fontSize: 16, lineHeight: 23 }}>{tr('{n} minutes', { n: Math.round(total / 60) })} · {parts.filter(p => !set || (p !== 'arrive' && p !== 'rest')).map(p => tr(MIX_NAMES[p])).join(' → ')}</Text>
           <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>{tr('From the Hatha Yoga Pradipika and the Ayush Common Yoga Protocol.')}</Text>
-          <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr(CAUTION)}</Text>
+          {!set || parts.some(p => p === 'bhastrika' || p === 'kapalbhati' || p === 'bhramari') ? <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr(CAUTION)}</Text> : <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr('Never force the breath; stop if dizzy.')}</Text>}
+          {set ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Each practice: 3 rounds of 1½ minutes with ½ minute rest; ½ minute between practices.')}</Text> : null}
           <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall on an empty stomach. Turn the sound up: Myra guides, a soft tick keeps the pace, a tanpura plays underneath.')}</Text>
           {translating || preparing ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr("Preparing Myra's voice…")}</Text> : null}
           <Pressable disabled={translating || preparing} onPress={() => { setStarted(true); setPlaying(true); }} accessibilityRole="button"

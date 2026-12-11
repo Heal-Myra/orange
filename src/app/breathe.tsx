@@ -2,6 +2,7 @@
 // in-breath and settles on the out-breath, the nostril to use lights up for Anulom Vilom, quick breaths pulse for
 // Bhastrika and Kapalbhati, and Myra's voice gives each cue. Minutes count toward Breathing & meditation.
 
+import { SET_AIMS, setLines, setScript, type SetAim } from '../lib/breathSets';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -32,10 +33,15 @@ interface Step { seg: number; phase: Phase; intro?: string; rep?: number } // re
 /** Daytime Myra's mix plays the rebuilt, scripted session (decision 0061); night, unwell days, care plans and single
  *  practices keep this player. */
 export default function Breathe() {
-  const { practice: pid, minutes, lang: gl } = useLocalSearchParams<{ practice?: string; minutes?: string; lang?: string }>();
+  const { practice: pid, minutes, lang: gl, set: aimSet } = useLocalSearchParams<{ practice?: string; minutes?: string; lang?: string; set?: string }>();
   const { days } = useHeal();
   const feel = days[todayISO()]?.feeling;
   const h = new Date().getHours();
+  // Three practices for an aim, slow and calm (founder, 11 Dec 2026).
+  if (aimSet && (SET_AIMS as string[]).includes(aimSet)) {
+    const a = aimSet as SetAim, sc = setScript(a, h);
+    return <MixSession minutes={Math.round(sc.total / 60)} gLang={gl || lang()} set={{ ...sc, lines: setLines(a, h) }} setName={a === 'energy' ? 'Energy set' : a === 'calm' ? 'Calm set' : 'Focus set'} />;
+  }
   const scripted = (pid ?? 'mix') === 'mix' && h >= 5 && h < 20 && !gentleToday(feel) && !(carePlan(feel?.symptoms ?? [])?.breath.length);
   if (scripted) return <MixSession minutes={Math.max(5, Math.min(15, Number(minutes) || 10))} gLang={gl || lang()} />;
   return <ClassicBreathe />;

@@ -2,6 +2,8 @@
 // then choose your way: the 10-day Dhamma path, guided (Myra's voice) or on my own (a quiet timer). While the Dhamma
 // path runs, the three ways still show (founder, 5 Nov 2026); the Dhamma tile opens today's step.
 
+import { PACE, SET_AIMS, setScript, type SetAim } from '../lib/breathSets';
+import { MIX_NAMES } from '../lib/mixScript';
 import { MyraLine } from './MyraLine';
 import { PASTEL, RingStack } from './Rings';
 import { router } from 'expo-router';
@@ -126,7 +128,7 @@ export function MeditationTimer() {
             <RingStack size={112} items={[{ id: 'min', color: PASTEL.lavender, label: tr('Minutes today'), value: done / target }]} center={String(done)} sub={tr('of {t} min', { t: target })} />
             <View style={{ flex: 1 }}><HelpWith aim={aim} onAim={setAim} /></View>
           </View>
-          {way !== 'dhamma' && aim ? <Recommend aim={aim} pick={pick} onPick={setPick} gentle={path.gentle} length={length} gLang={gLang} onGuided={guided} onSelf={start} /> : null}
+          {way !== 'dhamma' && aim && (SET_AIMS as string[]).includes(aim) ? <SetRecommend aim={aim as SetAim} /> : way !== 'dhamma' && aim ? <Recommend aim={aim} pick={pick} onPick={setPick} gentle={path.gentle} length={length} gLang={gLang} onGuided={guided} onSelf={start} /> : null}
           <Text style={lab}>{tr('CHOOSE YOUR WAY')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {([['dhamma', '🪷', 'Dhamma path', '10 days, one step a day'], ['guided', '🎧', 'Guided', "Myra's voice leads you"], ['self', '⏱', 'On my own', 'A quiet timer and bell'], ['sound', '🥣', 'Sound bath', 'Bowls, bells, rain']] as const).map(([id, icon, name, line]) => (
@@ -235,6 +237,32 @@ function Recommend({ aim, pick, onPick, gentle, length, gLang, onGuided, onSelf 
           {others.map((o, k) => <Text key={o} onPress={() => onPick(o)} suppressHighlighting>{k ? ' · ' : ''}{tr(practice(o).name)}</Text>)} ›
         </Text>
       ) : null}
+    </View>
+  );
+}
+
+/** Energy, Calm and Focus: three practices, slow and calm (founder, 11 Dec 2026). */
+function SetRecommend({ aim }: { aim: SetAim }) {
+  const h = new Date().getHours();
+  const sc = setScript(aim, h);
+  const aimName = tr(AIMS.find(a => a.id === aim)!.name);
+  const fast = sc.parts.some(p => p === 'bhastrika' || p === 'kapalbhati');
+  return (
+    <View style={{ backgroundColor: colors.insight + '0B', borderRadius: 16, padding: 12, gap: 6 }}>
+      <Text style={{ ...lab, color: colors.insight, marginTop: 0 }}>✦ {tr('MYRA RECOMMENDS FOR {what}', { what: aimName.toUpperCase() })}</Text>
+      <Text style={{ fontSize: 18, fontWeight: '800', color: colors.ink }}>{tr('3 practices · {n} min', { n: Math.round(sc.total / 60) })}</Text>
+      {sc.parts.map((p, k) => (
+        <Text key={p} style={{ fontSize: 14, color: colors.ink, lineHeight: 20 }}>
+          {k + 1}. <Text style={{ fontWeight: '700' }}>{tr(MIX_NAMES[p])}</Text>
+          <Text style={{ color: colors.muted }}>{'  '}{tr(PACE[p])}</Text>
+        </Text>
+      ))}
+      <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 18 }}>{tr('Each: 3 rounds of 1½ min with ½ min rest; ½ min between practices.')}</Text>
+      {aim === 'energy' && !fast ? <Text style={{ fontSize: 13, color: colors.muted, lineHeight: 18 }}>{tr('Strong energising breaths are for the morning, so Myra chose calmer ones.')}</Text> : null}
+      {fast ? <Text style={{ color: colors.warn, fontSize: 13, lineHeight: 18 }}>{tr('Skip Bhastrika and Kapalbhati if pregnant, or with high blood pressure, heart disease, hernia or recent surgery. Not on a full stomach. Stop if dizzy.')}</Text> : null}
+      <Pressable onPress={() => router.push({ pathname: '/breathe', params: { set: aim } })} accessibilityRole="button" style={{ alignSelf: 'flex-start', backgroundColor: colors.accent, borderRadius: 99, paddingVertical: 9, paddingHorizontal: 16, marginTop: 4 }}>
+        <Text style={{ color: colors.onAccent, fontWeight: '700', fontSize: 14 }}>{tr('Start · guided')}</Text>
+      </Pressable>
     </View>
   );
 }
