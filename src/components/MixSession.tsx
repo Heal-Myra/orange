@@ -102,7 +102,8 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
           <Text style={{ color: C.ink, fontSize: 30, fontWeight: '600' }}>{tr(setName ?? "Myra's mix")}</Text>
           <Text style={{ color: C.muted, fontSize: 16, lineHeight: 23 }}>{tr('{n} minutes', { n: Math.round(total / 60) })} · {parts.filter(p => !set || (p !== 'arrive' && p !== 'rest')).map(p => tr(MIX_NAMES[p])).join(' → ')}</Text>
           <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>{tr('From the Hatha Yoga Pradipika and the Ayush Common Yoga Protocol.')}</Text>
-          {!set || parts.some(p => p === 'bhastrika' || p === 'kapalbhati' || p === 'bhramari') ? <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr(CAUTION)}</Text> : <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr('Never force the breath; stop if dizzy.')}</Text>}
+          <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{!set || parts.some(p => p === 'bhastrika' || p === 'kapalbhati') ? tr(CAUTION)
+            : parts.includes('bhramari') ? tr('Skip Bhramari with an ear or nose infection. Never force the breath; stop if dizzy.') : tr('Never force the breath; stop if dizzy.')}</Text>
           {set ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Each practice: 3 rounds of 1½ minutes with ½ minute rest; ½ minute between practices.')}</Text> : null}
           <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall on an empty stomach. Turn the sound up: Myra guides, a soft tick keeps the pace, a tanpura plays underneath.')}</Text>
           {translating || preparing ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr("Preparing Myra's voice…")}</Text> : null}

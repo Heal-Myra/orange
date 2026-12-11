@@ -2343,4 +2343,5 @@ export const HI: Record<string, string> = {
   "Focus set": "एकाग्रता सेट",
   "Never force the breath; stop if dizzy.": "साँस को कभी ज़बरदस्ती न खींचें; चक्कर आए तो रुकें।",
   "Each practice: 3 rounds of 1½ minutes with ½ minute rest; ½ minute between practices.": "हर अभ्यास: 1½ मिनट के 3 राउंड, बीच में ½ मिनट आराम; अभ्यासों के बीच ½ मिनट।",
+  "Skip Bhramari with an ear or nose infection. Never force the breath; stop if dizzy.": "कान या नाक में संक्रमण हो तो भ्रामरी न करें। साँस को कभी ज़बरदस्ती न खींचें; चक्कर आए तो रुकें।",
 };
