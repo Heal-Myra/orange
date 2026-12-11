@@ -1,6 +1,8 @@
 // Happy Orange guided pranayama player (founder, 24 Oct 2026): our own guided session. A breathing circle grows on the
 // in-breath and settles on the out-breath, the nostril to use lights up for Anulom Vilom, quick breaths pulse for
 // Bhastrika and Kapalbhati, and Myra's voice gives each cue. Minutes count toward Breathing & meditation.
+// 11 Dec 2026 (founder): a spoken overview first, a clear how-to and "Let's begin" before each practice, every breath
+// called with its count and belly-chest-collarbones on screen, and the background sound the person chose.
 
 import { SET_AIMS, setLines, setScript, type SetAim } from '../lib/breathSets';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,13 +24,20 @@ import { useServerVoice } from '../lib/serverVoice';
 import { hasGuide, sessionStep } from '../lib/practiceGuide';
 import { GuideFigure } from '../components/GuideFigure';
 import { MixSession } from '../components/MixSession';
+import { BedSoundChoice } from '../components/BedSoundChoice';
+import { BreathReadout } from '../components/BreathReadout';
+import { useBedPlayer, useBedSound } from '../lib/bedSound';
+import { BEGIN, HOW, overview, speakSecs, type CoachId } from '../lib/breathCoach';
 
 const Awake = optional(['ExpoKeepAwake'], () => require('expo-keep-awake') as typeof import('expo-keep-awake'));
 // Sky blue with black text (founder's choice, 25 Oct 2026).
 const C = { bg: '#C4E4F8', ring: '#A9D3EE', ink: '#111111', muted: '#41606E', glow: '#E0794F', calm: '#2F86B5' };
 const QUICK = (ph: Phase) => ph.seconds < 2;
+/** The word on screen for each kind of breath (the count and the body parts go beside and under it). */
+const WORD: Record<Phase['kind'], string> = { in: 'Breathe in', out: 'Breathe out', hold: 'Hold', hum: 'Hmmm', chant: 'Om', pump: 'Out', rest: '' };
+const READ_WORDS = ['Breathe in', 'Breathe out', 'Hold', 'Hmmm', 'Om', 'Out', 'In', "Let's begin."];
 
-interface Step { seg: number; phase: Phase; intro?: string; rep?: number } // rep: how many times this cue came before in the part
+interface Step { seg: number; phase: Phase; intro?: string; rep?: number; begin?: boolean } // rep: how many times this cue came before in the part
 
 /** Daytime Myra's mix plays the rebuilt, scripted session (decision 0061); night, unwell days, care plans and single
  *  practices keep this player. */
@@ -58,20 +67,23 @@ function ClassicBreathe() {
   const feel = days[todayISO()]?.feeling;
   const care = useMemo(() => carePlan(feel?.symptoms ?? [])?.breath.filter(b => (b as string) !== 'nidra'), [feel]);
   const plan = useMemo<Segment[]>(() => sessionPlan(choice, mins, undefined, gentle, care), [choice, mins, gentle, care]);
-  // Each part opens with a short spoken "how to", then its breaths.
-  const steps = useMemo<Step[]>(() => plan.flatMap((seg, k): Step[] => {
-    const how = seg.id === 'still' ? '' : practice(seg.id).how;
-    // Slow voice with pauses: about 1.7 words a second, plus a pause per sentence (founder: "speed is too fast").
-    const introSec = how ? Math.min(24, Math.max(8, Math.round(how.split(/\s+/).length / 1.7 + (how.match(/[.!?]/g)?.length ?? 1) * 0.7))) : 0;
-    const head: Step[] = how ? [{ seg: k, intro: how, phase: { kind: 'rest', seconds: introSec, cue: how } }] : [];
-    const seen: Record<string, number> = {};
-    return [...head, ...phasesFor({ ...seg, seconds: Math.max(10, seg.seconds - introSec) }).map(ph => ({ seg: k, phase: ph, rep: (seen[ph.cue] = (seen[ph.cue] ?? -1) + 1) }))];
-  }), [plan]);
+  // A spoken overview of the whole session first; each part opens with how to do it and "Let's begin", then its breaths.
+  const steps = useMemo<Step[]>(() => {
+    const sum = overview(plan.map(sg => ({ id: sg.id as CoachId | 'still', secs: sg.seconds })), plan.reduce((a, sg) => a + sg.seconds, 0));
+    const first: Step[] = plan.some(sg => sg.id !== 'still') ? [{ seg: 0, intro: sum, phase: { kind: 'rest', seconds: speakSecs(sum), cue: sum } }] : [];
+    return [...first, ...plan.flatMap((seg, k): Step[] => {
+      const how = seg.id === 'still' ? '' : HOW[seg.id as CoachId] ?? practice(seg.id).how;
+      const introSec = how ? speakSecs(how) : 0;
+      const head: Step[] = how ? [{ seg: k, intro: how, phase: { kind: 'rest', seconds: introSec, cue: how } }, { seg: k, begin: true, phase: { kind: 'rest', seconds: 3, cue: BEGIN } }] : [];
+      const seen: Record<string, number> = {};
+      return [...head, ...phasesFor({ ...seg, seconds: Math.max(10, seg.seconds - introSec - (how ? 3 : 0)) }).map(ph => ({ seg: k, phase: ph, rep: (seen[ph.cue] = (seen[ph.cue] ?? -1) + 1) }))];
+    })];
+  }, [plan]);
   const totalSec = useMemo(() => steps.reduce((t, s) => t + s.phase.seconds, 0), [steps]);
   // The guide character breathes along with the person (founder, 25 Oct 2026), one pose per phase.
   const figSteps = useMemo(() => steps.map(st => sessionStep(plan[st.seg].id, st.phase)), [steps, plan]);
   // Every line spoken or shown, in the session's own language (built in for English and Hindi; translated once otherwise).
-  const allLines = useMemo(() => Array.from(new Set([...steps.map(s => s.phase.cue), 'Begin'])), [steps]);
+  const allLines = useMemo(() => Array.from(new Set([...steps.flatMap(s => [s.phase.cue, s.phase.short ?? s.phase.cue]), 'Begin', ...READ_WORDS])), [steps]);
   const { say, loading: translating, error: trError } = useGuideText(gLang, allLines);
   // Myra's natural voice (25 Oct 2026): each line made once on our server, then played from the saved file.
   const spokenLines = useMemo(() => (translating ? [] : allLines.map(say)), [allLines, translating, gLang]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -85,6 +97,15 @@ function ClassicBreathe() {
   const sat = useRef(0), since = useRef<number | null>(null), saved = useRef(false);
   const voice = voiceLang(gLang);
   const done = i >= steps.length;
+  // The background sound the person chose (founder, 11 Dec 2026), and a clock for the count on screen.
+  const { id: bedId } = useBedSound();
+  const bedPl = useBedPlayer(bedId);
+  const [soundsOpen, setSoundsOpen] = useState(false);
+  const stepAt = useRef(Date.now());
+  const [phaseSec, setPhaseSec] = useState(0);
+  useEffect(() => { if (!playing) return; const id = setInterval(() => setPhaseSec((Date.now() - stepAt.current) / 1000), 200); return () => clearInterval(id); }, [playing]);
+  const preview = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onPick = () => { if (i >= 0) return; bedPl.play(); if (preview.current) clearTimeout(preview.current); preview.current = setTimeout(() => bedPl.pause(), 5000); };
   useEffect(() => { hasVoice(voice).then(v => setNoVoice(!v)).catch(() => {}); }, [voice]);
 
   const save = () => {
@@ -110,9 +131,11 @@ function ClassicBreathe() {
       Animated.timing(size, { toValue: target, duration: phase.seconds * 1000, easing: Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }).start();
     }
     const firstOfRun = !prev || prev.kind !== phase.kind || prev.cue !== phase.cue;
-    // Every cue for the first three rounds; after that only every third round, so the rhythm can carry (founder: narration quality).
-    const quiet = !intro && !QUICK(phase) && phase.kind !== 'rest' && (steps[i].rep ?? 0) >= 3 && (steps[i].rep ?? 0) % 3 !== 0;
-    const line = quiet ? null : intro ? say(intro) : QUICK(phase) ? (firstOfRun && prev && QUICK(prev) ? null : firstOfRun ? say('Begin') : null) : say(phase.cue);
+    stepAt.current = Date.now(); setPhaseSec(0);
+    // Every slow breath is called (founder, 11 Dec 2026): the full belly-chest-collarbones call on the first two, then the short call.
+    const rep = steps[i].rep ?? 0;
+    const line = intro ? say(intro) : QUICK(phase) ? (firstOfRun && prev && QUICK(prev) ? null : firstOfRun && !steps[i - 1]?.begin ? say('Begin') : null)
+      : say(rep >= 2 && phase.short ? phase.short : phase.cue);
     let stop = () => {};
     if (voiceOn && line) stop = speak(line, voice, () => {});
     const t = setTimeout(() => setI(n => n + 1), phase.seconds * 1000);
@@ -120,6 +143,10 @@ function ClassicBreathe() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, playing]);
 
+  useEffect(() => {
+    if (playing) { if (preview.current) clearTimeout(preview.current); bedPl.play(); } else bedPl.pause();
+  }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (done) bedPl.pause(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (playing) { since.current = Date.now(); Awake?.activateKeepAwakeAsync('breathe').catch(() => {}); }
     else { if (since.current) { sat.current += Date.now() - since.current; since.current = null; } try { Awake?.deactivateKeepAwake('breathe'); } catch { /* fine */ } }
@@ -152,7 +179,8 @@ function ClassicBreathe() {
           ) : null}
           {pr?.caution ? <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr(pr.caution)}</Text> : null}
           {!pr && plan.some(s => s.id !== 'still' && practice(s.id).energising) ? <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{tr('Bhastrika and Kapalbhati are strong breaths: skip them if pregnant, or with high blood pressure, heart disease, hernia or recent surgery. Empty stomach. Stop if dizzy.')}</Text> : null}
-          <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall and comfortable. Turn the sound up to hear Myra\'s voice.')}</Text>
+          <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall on an empty stomach. Myra first tells you the plan, shows each practice, then calls every breath.')}</Text>
+          <BedSoundChoice pal={{ ink: C.ink, muted: C.muted, accent: C.glow, chip: C.ring }} onPick={onPick} />
           {translating ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Myra is preparing the session in your language…')}</Text>
             : preparing ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Preparing Myra\'s voice…')}</Text> : null}
           {trError ? <Text style={{ color: C.glow, fontSize: 14 }}>{trError}</Text> : null}
@@ -177,9 +205,17 @@ function ClassicBreathe() {
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
             {/* Myra's guide character does the practice with the person: hands, nostrils, breath, hum (placeholder art, decision 0032). */}
             {i >= 0 && i < figSteps.length ? <GuideFigure step={figSteps[i]} playing={playing} size={Math.min(300, D + 40)} /> : null}
-            <Text style={{ color: C.ink, fontSize: step?.intro ? 18 : 26, fontWeight: '600', textAlign: 'center', marginTop: 28, paddingHorizontal: 28, lineHeight: step?.intro ? 26 : 34 }}>
-              {step ? say(step.phase.cue) : ''}
-            </Text>
+            {step?.intro || step?.begin || step?.phase.kind === 'rest' || !step ? (
+              <Text style={{ color: C.ink, fontSize: step?.intro ? 18 : 26, fontWeight: '600', textAlign: 'center', marginTop: 28, paddingHorizontal: 28, lineHeight: step?.intro ? 26 : 34 }}>
+                {step ? say(step.phase.cue) : ''}
+              </Text>
+            ) : (
+              <BreathReadout word={say(step.phase.kind === 'in' && QUICK(step.phase) ? 'In' : WORD[step.phase.kind])} since={phaseSec}
+                count={QUICK(step.phase) ? undefined : Math.round(step.phase.seconds)}
+                layers={QUICK(step.phase) ? undefined : step.phase.kind === 'in' ? 'in' : step.phase.kind === 'out' ? 'out' : undefined}
+                pal={{ ink: C.ink, muted: C.muted, accent: C.glow }} />
+            )}
+            {step && !step.intro && !step.begin && step.phase.side ? <Text style={{ color: C.glow, fontSize: 16, fontWeight: '700', marginTop: 6 }}>{step.phase.side === 'left' ? tr('LEFT') : tr('RIGHT')}</Text> : null}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 36, paddingBottom: 28 }}>
             <Pressable onPress={() => setVoiceOn(v => !v)} hitSlop={10} accessibilityLabel={voiceOn ? tr('Voice off') : tr('Voice on')}>
@@ -189,10 +225,18 @@ function ClassicBreathe() {
               style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.ring, alignItems: 'center', justifyContent: 'center', marginTop: -18 }}>
               <Ionicons name={playing ? 'pause' : 'play'} size={28} color={C.ink} />
             </Pressable>
+            <Pressable onPress={() => setSoundsOpen(o => !o)} hitSlop={10} accessibilityLabel={tr('Background sound')}>
+              <Ionicons name="musical-notes-outline" size={26} color={C.muted} />
+            </Pressable>
             <Pressable onPress={close} hitSlop={10} accessibilityLabel={tr('End and save')}>
               <Ionicons name="stop-circle-outline" size={26} color={C.muted} />
             </Pressable>
           </View>
+          {soundsOpen ? (
+            <View style={{ position: 'absolute', left: 16, right: 16, bottom: 110, backgroundColor: C.bg, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: C.ring }}>
+              <BedSoundChoice startOpen pal={{ ink: C.ink, muted: C.muted, accent: C.glow, chip: C.ring }} onPick={() => setSoundsOpen(false)} />
+            </View>
+          ) : null}
         </>
       )}
     </FullScreen>

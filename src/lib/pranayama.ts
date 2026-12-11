@@ -5,7 +5,7 @@
 
 export type PhaseKind = 'in' | 'hold' | 'out' | 'pump' | 'hum' | 'chant' | 'rest';
 export type Side = 'left' | 'right';
-export interface Phase { kind: PhaseKind; seconds: number; side?: Side; cue: string } // cue: short words, English (tr in the app)
+export interface Phase { kind: PhaseKind; seconds: number; side?: Side; cue: string; short?: string } // cue: the full call (first breaths), short: later breaths; English (tr in the app)
 
 export type PracticeId = 'mix' | 'anulom' | 'bhastrika' | 'kapalbhati' | 'bhramari' | 'ujjayi' | 'sheetali' | 'box' | 'udgeeth' | 'nidra';
 
@@ -21,13 +21,15 @@ export interface Practice {
   rounds?: { breaths: number; rest: number }; // for pumping practices: N quick breaths, then natural rest
 }
 
-const p = (kind: PhaseKind, seconds: number, cue: string, side?: Side): Phase => ({ kind, seconds, cue, side });
+const p = (kind: PhaseKind, seconds: number, cue: string, side?: Side, short?: string): Phase => ({ kind, seconds, cue, side, short });
+// The layered calls (founder, 11 Dec 2026): in fills belly, chest, collarbones; out empties collarbones, chest, belly.
+const IN = 'Breathe in: belly, chest, collarbones.', OUT = 'Breathe out: collarbones, chest, belly.';
 
 export const PRACTICES: Practice[] = [
   { id: 'mix', name: "Myra's mix", hindi: 'मायरा का मिश्रण', line: 'A balanced sequence chosen for your time of day.', how: '' },
   { id: 'anulom', name: 'Anulom Vilom', hindi: 'अनुलोम विलोम', line: 'Alternate-nostril breathing. Balancing and calming.',
     how: 'Sit tall. Rest your left hand on your knee. With your right thumb close the right nostril, and use your ring finger for the left. Breathe slowly, without strain.',
-    cycle: [p('in', 4, 'Breathe in slowly, through the left', 'left'), p('out', 6, 'And out, through the right', 'right'), p('in', 4, 'In, through the right', 'right'), p('out', 6, 'And out, through the left', 'left')] },
+    cycle: [p('in', 4, 'In, left.', 'left'), p('out', 8, 'Out, right.', 'right'), p('in', 4, 'In, right.', 'right'), p('out', 8, 'Out, left.', 'left')] }, // 4 in, 8 out, as in the sets (7 Dec 2026)
   { id: 'bhastrika', name: 'Bhastrika', hindi: 'भस्त्रिका', line: 'Bellows breath. Full, strong breaths in and out through the nose. Energising.', energising: true,
     caution: 'Skip if pregnant, or with high blood pressure, heart disease, hernia or recent surgery. Not on a full stomach. Stop if dizzy.',
     how: 'Sit tall. Breathe in and out fully and strongly through the nose, filling and emptying the chest. Keep it steady, not jerky.',
@@ -38,20 +40,20 @@ export const PRACTICES: Practice[] = [
     cycle: [p('pump', 1, 'Out')], rounds: { breaths: 30, rest: 20 } },
   { id: 'bhramari', name: 'Bhramari', hindi: 'भ्रामरी', line: 'Humming-bee breath. A soft hum on the out-breath. Deeply calming.',
     how: 'Close your eyes. Gently close your ears with your thumbs and rest your fingers over your eyes. Breathe in, then hum softly like a bee as you breathe out.',
-    cycle: [p('in', 4, 'Breathe in gently'), p('hum', 8, 'Hum softly, like a bee')] },
+    cycle: [p('in', 4, IN, undefined, 'Breathe in.'), p('hum', 9, 'Hum.')] },
   { id: 'ujjayi', name: 'Ujjayi', hindi: 'उज्जायी', line: 'Ocean breath. A soft sound in the throat, slow and even. Calming.',
     how: 'Narrow the back of your throat a little, so the breath makes a soft ocean sound. Breathe slowly through the nose.',
-    cycle: [p('in', 5, 'Breathe in, with a soft ocean sound'), p('out', 7, 'And out, slowly')] },
+    cycle: [p('in', 5, IN, undefined, 'Breathe in.'), p('out', 7, OUT, undefined, 'Breathe out.')] },
   { id: 'sheetali', name: 'Sheetali', hindi: 'शीतली', line: 'Cooling breath through a rolled tongue. Good on hot days and when angry.',
     caution: 'Skip with a cold, cough or asthma, or on a cold day.',
     how: 'Roll your tongue into a tube, or breathe through closed teeth if you cannot roll it. Breathe in through the mouth, close it, and breathe out through the nose.',
-    cycle: [p('in', 4, 'In, through the tongue'), p('hold', 2, 'Hold'), p('out', 6, 'Out, through the nose')] },
+    cycle: [p('in', 4, 'In through the mouth: belly, chest, collarbones.', undefined, 'In through the mouth.'), p('hold', 2, 'Hold.'), p('out', 6, 'Out through the nose: collarbones, chest, belly.', undefined, 'Out through the nose.')] },
   { id: 'box', name: 'Sama Vritti (box)', hindi: 'सम वृत्ति', line: 'Equal breathing: in, hold, out, hold, four counts each. Steadies the mind.',
     how: 'Sit comfortably. Breathe through the nose, in four equal parts: in, hold, out, hold.',
-    cycle: [p('in', 4, 'In'), p('hold', 4, 'Hold'), p('out', 4, 'Out'), p('hold', 4, 'Hold')] },
+    cycle: [p('in', 4, IN, undefined, 'Breathe in.'), p('hold', 4, 'Hold.'), p('out', 4, OUT, undefined, 'Breathe out.'), p('hold', 4, 'Hold.')] },
   { id: 'udgeeth', name: 'Udgeeth (Om)', hindi: 'उद्गीथ', line: 'Chanting Om on a long out-breath. Settles the mind before stillness.',
     how: 'Breathe in deeply. As you breathe out, chant a long, soft Om: mostly O, then a gentle M.',
-    cycle: [p('in', 4, 'Breathe in deeply'), p('chant', 10, 'Chant a long, soft Om')] },
+    cycle: [p('in', 4, IN, undefined, 'Breathe in.'), p('chant', 12, 'Om.')] },
   { id: 'nidra', name: 'Yoga Nidra (lying down)', hindi: 'योग निद्रा', line: 'Deep rest lying down, about 15 minutes. Best at bedtime.', how: '' },
 ];
 

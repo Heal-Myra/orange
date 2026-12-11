@@ -12,6 +12,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useHeal } from '../lib/store';
 import { colors } from '../theme';
 import { Button, Card, Expandable, Heading, Note, Score } from './ui';
+import { BedSoundChoice } from './BedSoundChoice';
 import { newGoal, todaysLength } from '../lib/meditationPlan';
 import { lang, locale } from '../lib/i18n';
 import { MESSAGE_LANGS } from '../lib/foodPlan';
@@ -90,7 +91,7 @@ export function MeditationTimer() {
   const title = onPath && way === 'dhamma' ? tr('Meditation · Day {n} of 10', { n: Math.min(STEPS, dayNo) }) : tr('Meditation');
 
   const lengthAndVoice = (
-    <Expandable icon="options-outline" color={colors.soul} title={tr('Length and voice')} status={`${length} ${tr('min')} · ${MESSAGE_LANGS.find(l => l.code === gLang)?.name ?? 'English'}`}>
+    <Expandable icon="options-outline" color={colors.soul} title={tr('Length, voice and sound')} status={`${length} ${tr('min')} · ${MESSAGE_LANGS.find(l => l.code === gLang)?.name ?? 'English'}`}>
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {choices.map(m => (
           <Pressable key={m} onPress={() => setLength(m)} style={chip(m === length)}>
@@ -106,6 +107,7 @@ export function MeditationTimer() {
         ))}
       </View>
       {voices[gLang] === false ? <Note>{tr('This phone has no voice for this language yet, so the words will show on screen. In iPhone Settings › Accessibility › Spoken Content › Voices you can add one.')}</Note> : null}
+      <BedSoundChoice pal={{ ink: colors.ink, muted: colors.muted, accent: colors.soul, chip: colors.surface }} />
     </Expandable>
   );
 

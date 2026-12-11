@@ -5,6 +5,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useBedPlayer, useBedSound } from '../lib/bedSound';
+import { BedSoundChoice } from '../components/BedSoundChoice';
 import { Pressable, Text, View } from 'react-native';
 import { FullScreen } from '../components/FullScreen';
 import { minutesFor, pathState, stageOf, STEPS, type Feel } from '../lib/dhamma';
@@ -39,6 +41,9 @@ export default function Sit() {
   // Time sat, from the clock (not by counting ticks), so it is exact even if the phone was busy (5 Nov 2026).
   const [sat, setSat] = useState(0); // seconds sat
   const [paused, setPaused] = useState(false);
+  // The background sound the person chose (founder, 11 Dec 2026), quiet under the silence.
+  const { id: bedId } = useBedSound();
+  const bedPl = useBedPlayer(bedId);
   const since = useRef<number | null>(null), before = useRef(0);
   const [satFinal, setSatFinal] = useState(0);
   const [feel, setFeel] = useState<Feel | null>(null);
@@ -62,6 +67,7 @@ export default function Sit() {
     if (sat >= total) finish(total + 1);
   }, [sat, phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => { if (phase === 'sitting' && !paused) bedPl.play(); else bedPl.pause(); }, [phase, paused]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (phase === 'sitting') Awake?.activateKeepAwakeAsync('sit').catch(() => {});
     else try { Awake?.deactivateKeepAwake('sit'); } catch { /* fine */ }
@@ -113,6 +119,7 @@ export default function Sit() {
           <Text style={{ color: C.muted, fontSize: 14, lineHeight: 20 }}>{tr('Myra speaks a few words, then mostly silence. Turn the sound up.')}</Text>
           {loading ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Myra is preparing the session in your language…')}</Text>
             : preparing ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Preparing Myra\'s voice…')}</Text> : null}
+          <BedSoundChoice pal={{ ink: C.ink, muted: C.muted, accent: C.glow, chip: C.ring }} />
           <Pressable disabled={loading || preparing} onPress={() => setPhase('sitting')} accessibilityRole="button"
             style={({ pressed }) => ({ backgroundColor: C.glow, borderRadius: 99, paddingVertical: 16, alignItems: 'center', opacity: pressed || loading || preparing ? 0.7 : 1, marginTop: 8 })}>
             <Text style={{ color: '#1E2A3A', fontSize: 18, fontWeight: '700' }}>{tr('Begin')}</Text>

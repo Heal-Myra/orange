@@ -6,6 +6,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useBedPlayer, useBedSound } from '../lib/bedSound';
+import { BedSoundChoice } from '../components/BedSoundChoice';
 import { Pressable, Text, View } from 'react-native';
 import { FullScreen } from '../components/FullScreen';
 import { lang, tr } from '../lib/i18n';
@@ -47,6 +49,10 @@ export default function YogaNidra() {
 
   const [i, setI] = useState(-1);         // -1 = not started; steps.length = finished
   const [playing, setPlaying] = useState(false);
+  // The background sound the person chose (founder, 11 Dec 2026), quiet under the voice.
+  const { id: bedId } = useBedSound();
+  const bedPl = useBedPlayer(bedId);
+  useEffect(() => { if (playing && i < steps.length) bedPl.play(); else bedPl.pause(); }, [playing, i >= steps.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sat = useRef(0);                  // ms already counted
   const since = useRef<number | null>(null);
@@ -105,6 +111,7 @@ export default function YogaNidra() {
             <Text style={{ color: NIGHT.muted, fontSize: 14, lineHeight: 21 }}>
               {canSpeak ? tr('Turn the sound up. If the phone is on silent, switch silent off so you can hear the voice.') : tr('Voice guidance comes with the next app version. For now the words appear here at a calm pace.')}
             </Text>
+            <BedSoundChoice pal={{ ink: NIGHT.ink, muted: NIGHT.muted, accent: NIGHT.glow, chip: 'rgba(255,255,255,0.12)' }} />
             <Pressable onPress={begin} accessibilityRole="button"
               style={({ pressed }) => ({ backgroundColor: NIGHT.glow, borderRadius: 99, paddingVertical: 16, alignItems: 'center', opacity: pressed ? 0.8 : 1, marginTop: 8 })}>
               <Text style={{ color: '#fff', fontSize: 18, fontWeight: '700' }}>{translating || preparing ? tr('Preparing Myra\'s voice…') : tr('Begin Yoga Nidra')}</Text>

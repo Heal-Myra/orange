@@ -1,6 +1,6 @@
 // The rebuilt Myra's mix player (founder, 18 Nov 2026; decision 0061). One exact timeline (src/lib/mixScript.ts):
 // Myra's calm voice only at the start and end of each round, a soft tick for the quick breaths, a gentle chime at each
-// nostril switch, the breath circle on every breath, and a tanpura underneath the whole way.
+// nostril switch, the breath circle and a count on every breath, and the background sound the person chose (11 Dec 2026).
 
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
@@ -15,6 +15,9 @@ import { useHeal } from '../lib/store';
 import { addSession } from '../lib/medSessions';
 import { speak, voiceLang } from '../lib/voice';
 import { useServerVoice } from '../lib/serverVoice';
+import { useBedPlayer, useBedSound } from '../lib/bedSound';
+import { BedSoundChoice } from './BedSoundChoice';
+import { BreathReadout } from './BreathReadout';
 
 const Audio = optional(['ExpoAudio'], () => require('expo-audio') as typeof import('expo-audio'));
 const Awake = optional(['ExpoKeepAwake'], () => require('expo-keep-awake') as typeof import('expo-keep-awake'));
@@ -37,25 +40,33 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
   const [now, setNow] = useState<MixEvent | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [done, setDone] = useState(false);
+  const [phase, setPhase] = useState<{ at: number; ev: MixEvent } | null>(null);
   const size = useRef(new Animated.Value(0.6)).current;
   const played = useRef(0), last = useRef(0), next = useRef(0), stopVoice = useRef<() => void>(() => {}), saved = useRef(false);
-  const sounds = useRef<{ tanpura?: Player; tick?: Player; chime?: Player }>({});
+  const sounds = useRef<{ tick?: Player; chime?: Player }>({});
+  // The background sound the person chose, kept for every session (founder, 11 Dec 2026).
+  const { id: bedId } = useBedSound();
+  const bedPl = useBedPlayer(bedId);
+  const [soundsOpen, setSoundsOpen] = useState(false);
   const voiceRef = useRef(true);
 
-  // The three sounds, loaded once.
+  // The tick and the chime, loaded once, softer than before (founder, 11 Dec 2026: "bit loud").
   useEffect(() => {
     if (!Audio) return;
     Audio.setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: true } as never).catch(() => {});
-    const t = Audio.createAudioPlayer(require('../../assets/sounds/tanpura.m4a')); t.loop = true; t.volume = 0.22;
-    const k = Audio.createAudioPlayer(require('../../assets/sounds/tick.m4a')); k.volume = 0.55;
-    const c = Audio.createAudioPlayer(require('../../assets/sounds/chime.m4a')); c.volume = 0.5;
-    sounds.current = { tanpura: t, tick: k, chime: c };
-    return () => { for (const p of [t, k, c]) { try { p.pause(); p.remove(); } catch { /* fine */ } } };
+    const k = Audio.createAudioPlayer(require('../../assets/sounds/tick.m4a')); k.volume = 0.35;
+    const c = Audio.createAudioPlayer(require('../../assets/sounds/chime.m4a')); c.volume = 0.35;
+    sounds.current = { tick: k, chime: c };
+    return () => { for (const p of [k, c]) { try { p.pause(); p.remove(); } catch { /* fine */ } } };
   }, []);
+  // A short preview when a sound is picked on the start screen.
+  const preview = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onPick = () => { if (started) return; bedPl.play(); if (preview.current) clearTimeout(preview.current); preview.current = setTimeout(() => bedPl.pause(), 5000); };
   const hit = (p?: Player) => { if (!p) return; try { p.seekTo(0); p.play(); } catch { /* fine */ } };
 
   const fire = (e: MixEvent) => {
     setNow(e);
+    if (e.count || e.n || e.show) setPhase({ at: e.at, ev: e });
     if (e.tick) hit(sounds.current.tick);
     if (e.chime) hit(sounds.current.chime);
     if (e.circle) Animated.timing(size, { toValue: e.circle.to, duration: e.circle.secs * 1000, easing: e.circle.secs <= 1 ? Easing.out(Easing.quad) : Easing.inOut(Easing.sin), useNativeDriver: Platform.OS !== 'web' }).start();
@@ -68,10 +79,11 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
     if (m > 0) { saved.current = true; update(d => addSession(d, 'guided', setName ?? "Myra's mix", m)); }
   };
 
-  // One clock for the whole session; events fire when their time comes, pausing stops the clock and the tanpura.
+  // One clock for the whole session; events fire when their time comes, pausing stops the clock and the background sound.
   useEffect(() => {
-    if (!playing) { try { sounds.current.tanpura?.pause(); } catch { /* fine */ } return; }
-    try { sounds.current.tanpura?.play(); } catch { /* fine */ }
+    if (!playing) { bedPl.pause(); return; }
+    if (preview.current) clearTimeout(preview.current);
+    bedPl.play();
     Awake?.activateKeepAwakeAsync('mix').catch(() => {});
     last.current = Date.now();
     const id = setInterval(() => {
@@ -80,7 +92,7 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
       const sec = played.current / 1000;
       while (next.current < events.length && events[next.current].at <= sec) fire(events[next.current++]);
       setElapsed(sec);
-      if (sec >= total) { clearInterval(id); setPlaying(false); setDone(true); save(); try { sounds.current.tanpura?.pause(); } catch { /* fine */ } }
+      if (sec >= total) { clearInterval(id); setPlaying(false); setDone(true); save(); bedPl.pause(); }
     }, 100);
     return () => { clearInterval(id); try { Awake?.deactivateKeepAwake('mix'); } catch { /* fine */ } };
   }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -105,7 +117,8 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
           <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{!set || parts.some(p => p === 'bhastrika' || p === 'kapalbhati') ? tr(CAUTION)
             : parts.includes('bhramari') ? tr('Skip Bhramari with an ear or nose infection. Never force the breath; stop if dizzy.') : tr('Never force the breath; stop if dizzy.')}</Text>
           {set ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Each practice: 3 rounds of 1½ minutes with ½ minute rest; ½ minute between practices.')}</Text> : null}
-          <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall on an empty stomach. Turn the sound up: Myra guides, a soft tick keeps the pace, a tanpura plays underneath.')}</Text>
+          <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall on an empty stomach. Myra first tells you the plan, shows each practice, then calls every breath.')}</Text>
+          <BedSoundChoice pal={{ ink: C.ink, muted: C.muted, accent: C.glow, chip: C.ring }} onPick={onPick} />
           {translating || preparing ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr("Preparing Myra's voice…")}</Text> : null}
           <Pressable disabled={translating || preparing} onPress={() => { setStarted(true); setPlaying(true); }} accessibilityRole="button"
             style={({ pressed }) => ({ backgroundColor: translating || preparing ? C.ring : C.glow, borderRadius: 99, paddingVertical: 16, alignItems: 'center', opacity: pressed ? 0.8 : 1, marginTop: 8 })}>
@@ -135,8 +148,11 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
                 </View>
               ) : null}
             </View>
-            <Text style={{ color: C.ink, fontSize: 26, fontWeight: '600', textAlign: 'center', marginTop: 30, paddingHorizontal: 28 }}>{now?.show ? say(now.show) : ''}</Text>
-            {now ? <Text style={{ color: C.muted, fontSize: 12, marginTop: 10, textAlign: 'center', paddingHorizontal: 28 }}>{tr(MIX_SOURCES[now.part])}</Text> : null}
+            <BreathReadout word={phase?.ev.show ? say(phase.ev.show) : ''} since={phase ? elapsed - phase.at : 0} count={phase?.ev.count} layers={phase?.ev.layers}
+              n={phase?.ev.n} of={phase?.ev.of} pal={{ ink: C.ink, muted: C.muted, accent: C.glow }} />
+            {phase?.ev.say && phase.ev.say.length > 60 && !phase.ev.count ? (
+              <Text style={{ color: C.ink, fontSize: 16, lineHeight: 24, marginTop: 14, textAlign: 'center', paddingHorizontal: 28, opacity: 0.85 }}>{say(phase.ev.say)}</Text>
+            ) : now ? <Text style={{ color: C.muted, fontSize: 12, marginTop: 10, textAlign: 'center', paddingHorizontal: 28 }}>{tr(MIX_SOURCES[now.part])}</Text> : null}
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 36, paddingBottom: 28 }}>
             <Pressable onPress={() => { voiceRef.current = !voiceOn; setVoiceOn(!voiceOn); if (voiceOn) stopVoice.current(); }} hitSlop={10} accessibilityLabel={voiceOn ? tr('Voice off') : tr('Voice on')}>
@@ -146,10 +162,18 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
               style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.ring, alignItems: 'center', justifyContent: 'center', marginTop: -18 }}>
               <Ionicons name={playing ? 'pause' : 'play'} size={28} color={C.ink} />
             </Pressable>
+            <Pressable onPress={() => setSoundsOpen(o => !o)} hitSlop={10} accessibilityLabel={tr('Background sound')}>
+              <Ionicons name="musical-notes-outline" size={26} color={C.muted} />
+            </Pressable>
             <Pressable onPress={close} hitSlop={10} accessibilityLabel={tr('End and save')}>
               <Ionicons name="stop-circle-outline" size={26} color={C.muted} />
             </Pressable>
           </View>
+          {soundsOpen ? (
+            <View style={{ position: 'absolute', left: 16, right: 16, bottom: 110, backgroundColor: C.bg, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: C.ring }}>
+              <BedSoundChoice startOpen pal={{ ink: C.ink, muted: C.muted, accent: C.glow, chip: C.ring }} onPick={() => setSoundsOpen(false)} />
+            </View>
+          ) : null}
         </>
       )}
     </FullScreen>

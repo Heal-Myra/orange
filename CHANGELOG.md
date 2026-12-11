@@ -1,5 +1,9 @@
 # Changelog
 
+## 11 Dec 2026 — Breath-by-breath coaching and your own background sound (decision 0074)
+- Every breathing session (sets, Myra's mix, single practices) starts with Myra's spoken overview (each practice, its minutes and why), then for each practice how to do it and "Let's begin", then every breath called: belly, chest, collarbones in; collarbones, chest, belly out. The screen shows the word, the count and the body part.
+- Choose a background sound once (10 sounds or none): forest, sea, mountain stream, birds, wind, rain, crickets, tanpura, bowls, Om. Kept for every session, also Yoga Nidra and the Dhamma sitting; quieter than before; ♫ changes it mid-session.
+
 ## 11 Dec 2026 — Three slow practices for Energy, Calm and Focus (decision 0073)
 - Founder: calmer, slower breathing, from public texts. Energy, Calm and Focus each give three practices in a row (three rounds of 1½ min with ½ min rest; ½ min between practices; about 18 min). Myra's mix slows Anulom Vilom to 4 in, 8 out and Kapalbhati to about 40 a minute. The session start screen shows only the cautions that apply.
 

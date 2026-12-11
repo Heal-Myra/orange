@@ -3,13 +3,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { translateLines } from './ai';
-import { trIn } from './i18n';
+import { HI } from './hi';
 
 const key = (lang: string) => `heal.guide.${lang}`;
 
 /** Returns a function that gives each line in the language, and whether the translation is still loading. */
 export function useGuideText(lang: string, lines: string[]): { say: (en: string) => string; loading: boolean; error: string | null } {
-  const builtIn = lang === 'en' || lang === 'hi';
+  // Hindi lines missing from hi.ts (e.g. the spoken overview, which carries the session's own minutes) are translated
+  // like any other language (11 Dec 2026).
+  const need = (l: string) => !!l && (lang !== 'hi' || !(l in HI));
+  const builtIn = lang === 'en' || (lang === 'hi' && !lines.some(need));
   const [map, setMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(!builtIn);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +23,7 @@ export function useGuideText(lang: string, lines: string[]): { say: (en: string)
     (async () => {
       setLoading(true); setError(null);
       const saved: Record<string, string> = JSON.parse((await AsyncStorage.getItem(key(lang)).catch(() => null)) ?? '{}');
-      const missing = Array.from(new Set(lines.filter(l => l && !saved[l])));
+      const missing = Array.from(new Set(lines.filter(l => need(l) && !saved[l])));
       try {
         for (let i = 0; i < missing.length; i += 120) {
           const chunk = missing.slice(i, i + 120);
@@ -34,6 +37,6 @@ export function useGuideText(lang: string, lines: string[]): { say: (en: string)
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang, sig]);
-  const say = (en: string) => (builtIn ? trIn(lang as 'en' | 'hi', en) : map[en] ?? en);
+  const say = (en: string) => (lang === 'en' ? en : lang === 'hi' ? HI[en] ?? map[en] ?? en : map[en] ?? en);
   return { say, loading, error };
 }
