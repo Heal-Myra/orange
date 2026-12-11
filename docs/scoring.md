@@ -94,3 +94,8 @@ oxygen are read and kept (shown as Night vitals) but not scored yet; they are fo
 
 ## Soul from 16 Nov 2026 (founder)
 The Gratitude journal filled Soul too easily. From 16 Nov 2026 Soul = **Gratitude journal 20** (thankful for three things 4, made me laugh 6, I was kind to 6, best part of my day 4) + **Daily Wisdom 40** (Bhagavad Gita or the chosen tradition) + **Tao 40**. For Daily Wisdom and Tao, learning (reading it, a line on what it means) earns **10** and living it earns up to **30**: Myra (the Soul master) reads the person's own words, written or spoken, and judges how deeply it was lived — a thought or intention 10, a real act 20, a real act that took effort or changed something 30, off topic 0. While her reading is on its way (or offline) a line of three words or more earns 15. Letting go adds 5 once a week; Soul stays at most 100. Earlier days keep their old weights.
+
+
+## Readiness (separate, not in Body or My day; decision 0071)
+Sleep 35 + HRV 25 + resting heart 25 + breathing and temperature 15, each against the person's own usual (28 nights,
+at least 4); parts still learning are left out and the rest re-weighted. See `src/lib/readiness.ts`.

@@ -151,6 +151,29 @@ export function TodayHero({ w }: { w: WellBeing }) {
 
 /** The top of Body, Mind and Soul, like Today's (founder, 7 Dec 2026): the pillar's parts as three score circles, the
  *  pillar's score on the arc, and the one thing in this pillar with the most to win, with Start now, Ask Myra, Not today. */
+/** The feedback sandwich around Myra's step (founder, 11 Dec 2026; decision 0071): open with the strongest part, Myra's
+ *  step is the care in the middle, close with the part that is going steadily. Scores compared as shares, as the circles. */
+type SwLine = { text: string; vars: Record<string, string | number>; band: string; card: string };
+export function sandwich(parts: { label: string; got: number; of: number; card: string }[]): { strong?: SwLine; keep?: SwLine } {
+  const scored = parts.filter(p => p.of > 0).map(p => ({ ...p, pct: Math.round((p.got / p.of) * 100) })).sort((a, b) => b.pct - a.pct);
+  if (scored.length < 2 || scored[0].pct <= 0) return {};
+  const top = scored[0];
+  const strong: SwLine = { text: top.pct >= 95 ? 'Strong · {part} {n}, a perfect day' : top.pct >= 60 ? 'Strong · {part} {n}' : 'Best so far · {part} {n}',
+    vars: { part: tr(top.label), n: top.pct }, band: band(top.pct), card: top.card };
+  const mid = scored.length >= 3 ? scored[1] : null;
+  const keep: SwLine | undefined = mid && mid.pct > 0 ? { text: mid.pct >= 60 ? 'Keep going · {part} {n}, on track' : 'Keep going · {part} {n}',
+    vars: { part: tr(mid.label), n: mid.pct }, band: band(mid.pct), card: mid.card } : undefined;
+  return { strong, keep };
+}
+
+function SandwichLine({ line, onPress, top }: { line: SwLine; onPress: () => void; top?: boolean }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" hitSlop={6} style={{ marginTop: top ? 14 : 6 }}>
+      <Text style={{ fontSize: 12, letterSpacing: 2, fontWeight: '700', textTransform: 'uppercase', textAlign: 'center', color: statusColor(line.band), ...SOFT_SHADOW }}>{tr(line.text, line.vars)}</Text>
+    </Pressable>
+  );
+}
+
 export function SectionHero({ pillar, w }: { pillar: 'body' | 'mind' | 'soul'; w: WellBeing }) {
   const { session } = useAuth();
   const { day, date, profile, days, update } = useHeal();
@@ -169,6 +192,7 @@ export function SectionHero({ pillar, w }: { pillar: 'body' | 'mind' | 'soul'; w
   const reason = step ? named(whyLine(step.id)) : isToday ? tr('Nothing more to win here today. Rest well.') : tr('Tap a circle to see that part.');
   const pts = step ? Math.max(1, Math.round(step.gain / 3)) : 0;
   const go = (card: string) => router.navigate({ pathname: `/${pillar}`, params: { card, at: String(Date.now()) } });
+  const sw = pillar === 'body' && step ? sandwich(parts) : null;
   return (
     <View style={{ marginTop: -space.sm, marginBottom: space.md }}>
       <View style={{ flexDirection: 'row' }}>
@@ -185,10 +209,12 @@ export function SectionHero({ pillar, w }: { pillar: 'body' | 'mind' | 'soul'; w
             {name}{total != null ? <Text style={{ color: statusColor(band(total)) }}>{'  ·  '}{tr(band(total))}</Text> : null}
           </Text>
         </Pressable>
+        {sw?.strong ? <SandwichLine line={sw.strong} onPress={() => go(sw.strong!.card)} top /> : null}
         <Serif size={head.length > 20 ? 34 : 42} color={colors.ink} style={{ textAlign: 'center', marginTop: 12, ...SOFT_SHADOW }}>{head}</Serif>
         <Text style={{ fontSize: 16, lineHeight: 24, color: colors.ink, textAlign: 'center', maxWidth: 330, ...SOFT_SHADOW }}>
           {reason}{pts ? <Text style={{ color: colors.muted }}>{'  '}{tr('+{n} points', { n: pts })}</Text> : null}
         </Text>
+        {sw?.keep ? <SandwichLine line={sw.keep} onPress={() => go(sw.keep!.card)} /> : null}
         {step ? (
           <>
             <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>

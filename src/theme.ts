@@ -107,7 +107,7 @@ export function statusColor(band: string): string {
 /** Each card's own soft colour wash (founder, 19 Nov 2026, Oura's heart-rate and readiness cards as the reference):
  *  every card a slightly different tint that fades into the same dark, text always white. Keyed by the card's anchor. */
 export const CARD_TINT: Record<string, string> = {
-  day: '#B5834C', pillars: '#6B6FA5', records: '#A88A3E',
+  day: '#B5834C', readiness: '#B5834C', pillars: '#6B6FA5', records: '#A88A3E',
   food: '#7FA36B', sleep: '#5B6FB5', movement: '#5FA37A', body: '#4C9AA0',
   tasks: '#4C8FA6', focus: '#4C8FA6', meditation: '#7C6BB5', phone: '#5E6B80',
   gratitude: '#B5707F', love: '#B5707F', wisdom: '#B58A4C', tao: '#6E9A5C', letgo: '#8A7FB5',

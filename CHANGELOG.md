@@ -1,5 +1,10 @@
 # Changelog
 
+## 11 Dec 2026 — Readiness on the Body page, and the feedback sandwich (decision 0071)
+- New **Readiness** card, first under the Body gauge: a number out of 100 from last night's sleep, HRV, resting heart rate, breathing and temperature, each compared with your own usual, with what each part saw and Myra's line on what kind of day your body is ready for. Its own number; it does not change the Body score.
+- Until there are 4 nights to learn from, the card says it is learning your usual.
+- The Body gauge now opens with what is strongest ("Strong · Sleep 96, a perfect day"), then Myra's step, then what is going steadily ("Keep going · …"). Tap a line to open that card. Card order stays the same.
+
 ## 7 Dec 2026 — "Feeling overwhelmed?" folded in
 - Founder: the strip on Mind was not in the flow. The 2-minute grounding now sits under "Calm" in the Breathing & meditation card, and Myra offers it in chat when someone says they feel overwhelmed or anxious (a card with Start now).
 
