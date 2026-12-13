@@ -1,6 +1,6 @@
 # 0074 — Every breathing session coached breath by breath, with a background sound you choose
 
-Date: 11 Dec 2026 · Decided by: founder (built 11 Dec, waiting for his "go")
+Date: 11 Dec 2026 · Decided by: founder (go on 13 Dec 2026)
 
 ## Decision
 For every breathing and meditation practice in the app (the Energy/Calm/Focus sets, Myra's mix, every single practice,
