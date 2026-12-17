@@ -13,7 +13,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { readScreenTime } from '../lib/ai';
 import { useAuth } from '../lib/auth';
-import { CONTENT_CATEGORIES, phoneContent } from '../lib/scoring';
+import { CONTENT_CATEGORIES, groupOf, phoneContent } from '../lib/scoring';
 import { useHeal } from '../lib/store';
 import { shiftISO, todayISO } from '../lib/dates';
 import { emptyDay, type DayLog } from '../lib/types';
@@ -77,7 +77,7 @@ export function ScreenTimeCard({ children }: { children?: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null);
   const [details, setDetails] = useState(false); // founder, 31 Oct 2026: the numbers and the app list fold away
   const score = phoneContent(day.media, day.noMedia, profile); // this card's own day (yesterday)
-  const socialMin = day.media.filter(x => !x.notMe && x.group !== 'tool' && x.group !== 'learning').reduce((a, x) => a + (x.minutes || 0), 0);
+  const socialMin = day.media.filter(x => !x.notMe && groupOf(x, profile) === 'social').reduce((a, x) => a + (x.minutes || 0), 0);
   const updatePhoneOn = usePhoneUpdate();
   // Today's Mind score counts yesterday's phone activity: if yesterday has sessions but today has no copy yet, copy them.
   const { updateOn } = useHeal();
@@ -86,8 +86,8 @@ export function ScreenTimeCard({ children }: { children?: ReactNode }) {
     updateOn(date, x => { x.phoneFrom = { date: phoneDate, media: day.media, noMedia: day.noMedia }; });
   }, [date, phoneDate]); // eslint-disable-line react-hooks/exhaustive-deps
   const mine = day.media.filter(m => !m.notMe);
-  const total = mine.filter(m => (m.group ?? 'social') === 'social').reduce((t, m) => t + m.minutes, 0);
-  const learning = mine.filter(m => m.group === 'learning').reduce((t, m) => t + m.minutes, 0);
+  const total = mine.filter(m => groupOf(m, profile) === 'social').reduce((t, m) => t + m.minutes, 0);
+  const learning = mine.filter(m => groupOf(m, profile) === 'learning').reduce((t, m) => t + m.minutes, 0);
 
   const pick = async () => {
     setMessage(null); setRows(null);

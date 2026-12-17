@@ -2404,4 +2404,8 @@ export const HI: Record<string, string> = {
   "Kept for every session until you change it.": "जब तक आप न बदलें, हर सत्र में यही रहेगी।",
   "Sit tall on an empty stomach. Myra first tells you the plan, shows each practice, then calls every breath.": "खाली पेट सीधे बैठें। मायरा पहले योजना बताती है, हर अभ्यास का तरीका समझाती है, फिर हर साँस बताती है।",
   "Length, voice and sound": "समय, आवाज़ और ध्वनि",
+  "in the background, not scored": "पीछे चल रहा था, अंक नहीं",
+  "Played in the background (car, music)": "पीछे चल रहा था (कार, संगीत)",
+  "Not scored. Remembered for this app.": "अंक नहीं गिने जाते। इस ऐप के लिए याद रहेगा।",
+  "Content quality earns up to 18 points and staying within your {limit}-minute limit up to 12. Learning and AI tools never count against the limit; music, podcasts and apps played in the background are not scored.": "सामग्री की गुणवत्ता से 18 अंक तक और {limit} मिनट की सीमा में रहने से 12 अंक तक। सीखने और AI के टूल कभी सीमा में नहीं गिने जाते; संगीत, पॉडकास्ट और पीछे चलने वाले ऐप के अंक नहीं गिने जाते।",
 };

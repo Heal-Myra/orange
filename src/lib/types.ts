@@ -44,7 +44,9 @@ export interface MediaSession {
   source?: 'screen' | 'manual'; // 'screen' = read from a Screen Time screenshot
   /** social = social, video, messaging, news (counts toward the limit); learning = AI assistants, reading, courses
    *  (raises quality, never counts toward the limit); tool = payments, maps, rides… (shown, not scored). Founder, 26 Oct 2026. */
-  group?: 'social' | 'learning' | 'tool';
+  group?: 'social' | 'learning' | 'tool' | 'listening'; // listening = music, podcasts, radio; shown, not scored (13 Dec 2026)
+  /** The person chose the group themselves ("Played in the background" on or off); wins over the app-name rule. */
+  groupSet?: boolean;
   app?: string;     // name as shown on the screenshot
   notMe?: boolean;  // "Not me (TV / family)": kept for the record, not scored
 }
@@ -132,6 +134,8 @@ export interface Profile {
   active: number;
   meditation: number;
   mediaLimit: number;
+  /** Apps the person marked "Played in the background" (car, music), lower-case; later screenshots follow (13 Dec 2026). */
+  backgroundApps?: string[];
   me?: AboutMe; // About you: weight, height, sex, age, goal (src/lib/targets.ts)
 }
 

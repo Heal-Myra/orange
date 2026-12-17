@@ -284,6 +284,20 @@ export const PHONE_LAG_FROM = '2026-10-27';
 /** Social and video minutes over the limit cost 1 point for every 10 minutes (founder, 1 Nov 2026). */
 export const OVER_LIMIT_MIN_PER_POINT = 10;
 
+/** Music, podcasts and radio mostly play in the background: in the car, on a walk, while cooking (founder, 13 Dec 2026:
+ *  "YouTube music is basically the music playing in car while driving"). Shown, never scored. Audible stays learning. */
+export const LISTENING_APP = /youtube music|spotify|saavn|gaana|wynk|apple music|amazon music|^music$|pocket ?fm|kuku ?fm|podcast|radio|soundcloud|hungama|resso|shazam/i;
+export const appKey = (m: { app?: string; platform: string }) => (m.app || m.platform).trim().toLowerCase();
+/** The group a session really counts in: the person's own choice first, then their remembered background apps, then
+ *  listening apps by name, then what the screenshot reader said. */
+export function groupOf(m: MediaSession, P?: Pick<Profile, 'backgroundApps'>): NonNullable<MediaSession['group']> {
+  if (m.groupSet && m.group) return m.group;
+  if (P?.backgroundApps?.includes(appKey(m))) return 'listening';
+  if (m.group !== 'learning' && LISTENING_APP.test(m.app || m.platform)) return 'listening';
+  return m.group ?? 'social';
+}
+export const scoredGroup = (g: MediaSession['group']) => g !== 'tool' && g !== 'listening';
+
 /**
  * Phone activity points (founder, 1 Nov 2026: quality matters most): 30 × quality (minutes weighted by the kind of
  * content), then minus 1 point per 10 social and video minutes over the daily limit. Never below 0. Null when nothing logged.
@@ -291,8 +305,9 @@ export const OVER_LIMIT_MIN_PER_POINT = 10;
 export function phoneContent(media: MediaSession[], noMedia: boolean | undefined, P: Profile): { content: number | null; minutes: number; quality: number | null; social: number; over: number; penalty: number } {
   if (noMedia) return { content: POINTS.phone, minutes: 0, quality: 1, social: 0, over: 0, penalty: 0 };
   // Scored: social and learning sessions that were the person's own; tools and "Not me" are left out (26 Oct 2026).
-  const scored = media.filter(x => !x.notMe && x.group !== 'tool');
-  const social = scored.filter(x => x.group !== 'learning').reduce((s, x) => s + (x.minutes || 0), 0);
+  // Music and listening apps, and apps the person marked as played in the background, are not scored either (13 Dec 2026).
+  const scored = media.filter(x => !x.notMe && scoredGroup(groupOf(x, P)));
+  const social = scored.filter(x => groupOf(x, P) !== 'learning').reduce((s, x) => s + (x.minutes || 0), 0);
   const minutes = scored.reduce((s, x) => s + (x.minutes || 0), 0);
   if (minutes <= 0) return { content: null, minutes: 0, quality: null, social: 0, over: 0, penalty: 0 };
   const quality = scored.reduce((s, x) => s + (x.minutes || 0) * weightOf(x.category), 0) / minutes;

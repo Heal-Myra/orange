@@ -3,7 +3,7 @@
 
 import { FAST_FROM, fastHabit, fastHoursOf , saidFast } from './fasting';
 import { feelingMix, feelingsLine } from './feelings';
-import { taoStudied } from './scoring';
+import { groupOf, scoredGroup, taoStudied } from './scoring';
 import { aboutLine, fibreTarget } from './targets';
 import { prakritiLine } from './prakriti';
 import { momentLine } from './routine';
@@ -47,7 +47,7 @@ export function buildContext(day: DayLog, days: Record<string, DayLog>, date: st
     `Fasting today: ${day.fasting ? 'yes (declared fast: water, black tea, black coffee)' : 'no'}.`,
     (() => { const h0 = date >= FAST_FROM ? fastHabit(profile.me) : null; const h = h0 && saidFast(day, h0) ? h0 : null; if (!h) return ''; /* only a fast the person ticked (11 Nov 2026) */ const f = fastHoursOf(day, h); return `Fasts by choice: ${h.hours} hours (last meal usually ${h.lastMeal}). ${f.ongoing ? `Now ${Math.round(f.hours * 10) / 10} h into the fast; do not suggest food before ${h.hours} h.` : `Today's fast: ${Math.round(f.hours * 10) / 10} h.`}`; })(),
     `Food: ${day.meals.map(m => m.name).join(', ') || 'nothing logged'}; totals ${Math.round(t.kcal)} kcal, protein ${Math.round(t.p)} g, carbs ${Math.round(t.c)} g, fat ${Math.round(t.f)} g, fibre ${Math.round(t.fib)} g (target ${fibreTarget(profile.kcal)} g).`,
-    `Mind: focus tasks done today ${day.mind.focusDone ?? 0} of up to 2; breathing and meditation ${day.mind.meditationMin ?? 'not done yet'} min; phone yesterday (counted today) ${(day.phoneFrom ?? day).noMedia ? 'no social media' : (day.phoneFrom ?? day).media.filter(m => !m.notMe && m.group !== 'tool').map(m => `${m.minutes} min ${m.app || m.platform} (${m.group === 'learning' ? 'learning/AI tool' : m.category})`).join('; ') || 'not logged'}.`,
+    `Mind: focus tasks done today ${day.mind.focusDone ?? 0} of up to 2; breathing and meditation ${day.mind.meditationMin ?? 'not done yet'} min; phone yesterday (counted today) ${(day.phoneFrom ?? day).noMedia ? 'no social media' : (day.phoneFrom ?? day).media.filter(m => !m.notMe && scoredGroup(groupOf(m, profile))).map(m => `${m.minutes} min ${m.app || m.platform} (${groupOf(m, profile) === 'learning' ? 'learning/AI tool' : m.category})`).join('; ') || 'not logged'}.`,
     // NeoSapien (decision 0050): only the tone of the day, never what was said.
     day.fromDay?.tone ? `Tone of the day from their Neo 1 conversations: ${day.fromDay.tone.talkMin} min of talk (${day.fromDay.tone.workMin} work), ${day.fromDay.tone.tense} tense and ${day.fromDay.tone.calm} calm conversations, ${day.fromDay.tone.tenseLate} tense after 4 pm. ${day.fromDay.tone.line}` : '',
     `Love: whom they will love today ${day.love?.whom?.trim() ? `"${day.love.whom.trim()}"` : 'not chosen'}; how they will love themselves ${(day.love?.self ?? day.love?.happy)?.trim() ? `"${(day.love?.self ?? day.love?.happy)!.trim()}"` : 'not chosen'}; done: ${day.love?.done ? 'yes' : 'not yet'}.`,

@@ -5,6 +5,7 @@
 
 import { taoStudied, wisdomStudied } from './scoring';
 import { isoDate } from './dates';
+import { groupOf } from './scoring';
 import { bodyScore, countGratitude, mealTotals, mindScore, soulScore, wellBeing } from './scoring';
 import type { DayLog, Profile } from './types';
 
@@ -98,7 +99,7 @@ export const METRICS: Metric[] = [
 
   { id: 'mind', name: 'Mind score', unit: 'of 100', pillar: 'mind', better: 'up', value: (d, P) => num(mindScore(d, P)?.total) },
   { id: 'focus', name: 'Focus to-dos done', unit: 'per day', decimals: 1, pillar: 'mind', better: 'up', value: d => num(d.mind.focusDone) },
-  { id: 'social', name: 'Social media', unit: 'min', pillar: 'mind', better: 'down', target: P => P.mediaLimit, value: d => { if (d.noMedia) return 0; const own = d.media.filter(x => !x.notMe && (x.group ?? 'social') === 'social'); return d.media.length ? own.reduce((s, x) => s + (x.minutes || 0), 0) : null; } },
+  { id: 'social', name: 'Social media', unit: 'min', pillar: 'mind', better: 'down', target: P => P.mediaLimit, value: (d, P) => { if (d.noMedia) return 0; const own = d.media.filter(x => !x.notMe && groupOf(x, P) === 'social'); return d.media.length ? own.reduce((s, x) => s + (x.minutes || 0), 0) : null; } },
 
 
   { id: 'soul', name: 'Soul score', unit: 'of 100', pillar: 'soul', better: 'up', value: (d, P) => num(soulScore(d, P)?.total) },

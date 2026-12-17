@@ -1,5 +1,9 @@
 # Changelog
 
+## 13 Dec 2026 — Music in the car no longer costs Mind points (decision 0075)
+- Music, podcast and radio apps (YouTube Music, Spotify, JioSaavn…) show as "in the background, not scored" and never count toward the social limit or quality.
+- Any app's Edit has "Played in the background (car, music)": not scored, remembered for that app.
+
 ## 11 Dec 2026 — Breath-by-breath coaching and your own background sound (decision 0074)
 - Every breathing session (sets, Myra's mix, single practices) starts with Myra's spoken overview (each practice, its minutes and why), then for each practice how to do it and "Let's begin", then every breath called: belly, chest, collarbones in; collarbones, chest, belly out. The screen shows the word, the count and the body part.
 - Choose a background sound once (10 sounds or none): forest, sea, mountain stream, birds, wind, rain, crickets, tanpura, bowls, Om. Kept for every session, also Yoga Nidra and the Dhamma sitting; quieter than before; ♫ changes it mid-session.

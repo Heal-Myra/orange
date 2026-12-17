@@ -4,6 +4,7 @@
 // reading), plus any post or video shared to Happy Orange, which Myra reads for its actual feelings.
 
 import type { ContentCategoryId, MediaSession } from './types';
+import { groupOf, scoredGroup } from './scoring';
 
 export type FeelingId = 'love' | 'hope' | 'joy' | 'calm' | 'learning' | 'fear' | 'anger';
 export type FeelingMix = Partial<Record<FeelingId, number>>; // shares that add up to 1
@@ -39,7 +40,7 @@ export function feelingMix(media: MediaSession[], watched: Watched[] = []): { mi
   const mins: Record<string, number> = {};
   let minutes = 0;
   for (const m of media) {
-    if (m.notMe || m.group === 'tool' || !(m.minutes > 0)) continue;
+    if (m.notMe || !scoredGroup(groupOf(m)) || !(m.minutes > 0)) continue;
     add(mins, CATEGORY_MIX[m.category] ?? { joy: 1 }, m.minutes);
     minutes += m.minutes;
   }

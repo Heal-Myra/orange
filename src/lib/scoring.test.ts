@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { band, bodyScore, foodScore, mindScore, soulScore, wellBeing } from './scoring';
-import { DEFAULT_PROFILE as P, emptyDay } from './types';
+import { band, bodyScore, foodScore, groupOf, mindScore, phoneContent, soulScore, wellBeing } from './scoring';
+import { DEFAULT_PROFILE as P, DEFAULT_PROFILE, emptyDay } from './types';
 
 const day = () => emptyDay('2026-10-17');
 
@@ -247,5 +247,21 @@ describe('Food v4: a missed photo is not punished (founder, 4 Dec 2026)', () => 
     expect(logged.foodLogged).toBe(true);
     expect(logged.nutrition).toBeGreaterThanOrEqual(FOOD_EFFORT);
     setPastFood({});
+  });
+});
+
+describe('music and background apps are not scored (founder, 13 Dec 2026)', () => {
+  const PL = { ...DEFAULT_PROFILE, mediaLimit: 60 };
+  const wa = { platform: 'WhatsApp', app: 'WhatsApp', minutes: 119, category: 'connect' as const, group: 'social' as const };
+  const ytm = { platform: 'Other', app: 'YouTube Music', minutes: 90, category: 'fun' as const, group: 'social' as const };
+  it('YouTube Music does not count toward the limit or the quality', () => {
+    expect(groupOf(ytm)).toBe('listening');
+    expect(phoneContent([wa, ytm], false, PL)).toEqual(phoneContent([wa], false, PL));
+    expect(phoneContent([wa, ytm], false, PL).social).toBe(119);
+  });
+  it('an app marked "played in the background" is left out, and the person can count it again', () => {
+    const yt = { platform: 'YouTube', app: 'YouTube', minutes: 60, category: 'fun' as const, group: 'social' as const };
+    expect(phoneContent([wa, yt], false, { ...PL, backgroundApps: ['youtube'] }).social).toBe(119);
+    expect(groupOf({ ...ytm, group: 'social', groupSet: true })).toBe('social');
   });
 });

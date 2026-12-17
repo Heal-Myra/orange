@@ -10,7 +10,7 @@ import { cleanReading, type FaceReading } from './face';
 import { todayISO } from './dates';
 import { tr } from './i18n';
 import { useLogMeals } from './logMeals';
-import { CONTENT_CATEGORIES } from './scoring';
+import { CONTENT_CATEGORIES, LISTENING_APP } from './scoring';
 import { useHeal } from './store';
 import { useTasks } from './tasks';
 import type { MediaSession } from './types';
@@ -40,7 +40,7 @@ export function useSmartUpload() {
       if (!r.sessions?.length) return null;
       const date = r.date && /^\d{4}-\d{2}-\d{2}$/.test(r.date) && r.date <= today ? r.date : phoneDayFor(today);
       return { kind: 'screen_time', title: tr('Phone activity'), where: date === phoneDayFor(today) ? tr('Phone activity, yesterday') : tr('Phone activity, {d}', { d: date }), data: { date, sessions: r.sessions },
-        lines: r.sessions.filter(s => s.group !== 'tool').map(s => `${s.app || s.platform} · ${Math.round(s.minutes)} ${tr('min')} · ${catName(s.category)}`) };
+        lines: r.sessions.filter(s => s.group !== 'tool' && s.group !== 'listening' && !LISTENING_APP.test(s.app || s.platform)).map(s => `${s.app || s.platform} · ${Math.round(s.minutes)} ${tr('min')} · ${catName(s.category)}`) };
     }
     if (w.kind === 'todo') {
       const r = await readNoteTasks(img.data, img.media_type, today, new Date().toLocaleDateString('en-IN', { weekday: 'long' }));

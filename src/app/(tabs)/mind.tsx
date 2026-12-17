@@ -8,6 +8,7 @@ import { SectionHero } from '../../components/TodayHero';
 import { MentalStressCard } from '../../components/StressCards';
 import { wellBeing } from '../../lib/scoring';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { Linking, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { ClassifyHelper } from '../../components/AiBits';
 import { ScreenTimeCard, phoneDayFor, usePhoneUpdate } from '../../components/ScreenTimeCard';
@@ -16,7 +17,7 @@ import { MeditationTimer } from '../../components/MeditationTimer';
 import { TasksCard } from '../../components/TasksCard';
 import { FocusRow } from '../../components/MindExtras';
 import { Anchor, Button, Card, Expandable, Heading, Note, NumberField, Screen, Score, s, useKeepVisible } from '../../components/ui';
-import { CONTENT_CATEGORIES, mindScore } from '../../lib/scoring';
+import { CONTENT_CATEGORIES, appKey, groupOf, mindScore } from '../../lib/scoring';
 import { useHeal } from '../../lib/store';
 import type { ContentCategoryId } from '../../lib/types';
 import { colors } from '../../theme';
@@ -26,7 +27,7 @@ const PLATFORMS = ['Instagram', 'YouTube', 'WhatsApp', 'Facebook', 'X', 'LinkedI
 
 export default function Mind() {
   const onScrollY = useMergedHeader(); // the top band merges into the page, like Today (7 Dec 2026)
-  const { day, days, date, profile, update } = useHeal();
+  const { day, days, date, profile, update, setProfile } = useHeal();
   // The Phone activity list belongs to yesterday when looking at today (founder, 27 Oct 2026).
   const phoneDate = phoneDayFor(date);
   const phone = days[phoneDate] ?? emptyDay(phoneDate);
@@ -67,14 +68,36 @@ export default function Mind() {
         {phone.media.map((m, i) => m.group === 'tool' ? null : (
           <View key={i} style={{ borderTopWidth: 1, borderTopColor: colors.line, paddingTop: 8, gap: 8, opacity: m.notMe ? 0.55 : 1 }}>
             <Pressable onPress={() => setEditing(editing === i ? null : i)} style={s.headingRow} accessibilityRole="button">
-              <Text style={{ flex: 1, color: colors.ink }}>{m.app || m.platform} · {tr(CONTENT_CATEGORIES.find(c => c.id === m.category)?.name ?? '')} · {m.minutes} {tr('min')}{m.notMe ? ` · ${tr('not me')}` : m.group === 'learning' ? ` · ${tr('learning & AI')}` : ''}</Text>
+              <Text style={{ flex: 1, color: colors.ink, opacity: groupOf(m, profile) === 'listening' ? 0.7 : 1 }}>{m.app || m.platform} · {groupOf(m, profile) === 'listening' ? tr('in the background, not scored') : tr(CONTENT_CATEGORIES.find(c => c.id === m.category)?.name ?? '')} · {m.minutes} {tr('min')}{m.notMe ? ` · ${tr('not me')}` : groupOf(m, profile) === 'learning' ? ` · ${tr('learning & AI')}` : ''}</Text>
               <Text style={{ color: colors.accent, fontWeight: '600' }}>{editing === i ? tr('Done') : tr('Edit')}</Text>
             </Pressable>
             {editing === i ? (
               <View style={{ gap: 8 }}>
+                {/* Music in the car, a video playing while driving (founder, 13 Dec 2026): one tap, remembered for this app. */}
+                {groupOf(m, profile) !== 'learning' ? (() => {
+                  const bg = groupOf(m, profile) === 'listening';
+                  const key = appKey(m);
+                  const flip = () => {
+                    updatePhone(d => { d.media[i].group = bg ? 'social' : 'listening'; d.media[i].groupSet = true; });
+                    const set = new Set(profile.backgroundApps ?? []);
+                    if (bg) set.delete(key); else set.add(key);
+                    setProfile({ ...profile, backgroundApps: [...set] });
+                  };
+                  return (
+                    <Pressable onPress={flip} accessibilityRole="checkbox" accessibilityState={{ checked: bg }} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 }}>
+                      <Ionicons name={bg ? 'checkbox' : 'square-outline'} size={22} color={colors.ink} />
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ color: colors.ink, fontSize: 15 }}>{tr('Played in the background (car, music)')}</Text>
+                        <Text style={{ color: colors.muted, fontSize: 13 }}>{tr('Not scored. Remembered for this app.')}</Text>
+                      </View>
+                    </Pressable>
+                  );
+                })() : null}
+                {groupOf(m, profile) === 'listening' ? null : <>
                 <NumberField label={tr('Minutes')} value={m.minutes} onChange={v => updatePhone(d => { d.media[i].minutes = v ?? 0; })} />
                 <Chips options={CONTENT_CATEGORIES.map(c => c.id)} labels={Object.fromEntries(CONTENT_CATEGORIES.map(c => [c.id, tr(c.name)]))}
                   value={m.category} onChange={v => updatePhone(d => { d.media[i].category = v as ContentCategoryId; })} />
+                </>}
                 <Pressable onPress={() => { setEditing(null); updatePhone(d => { d.media.splice(i, 1); }); }} hitSlop={8}><Text style={{ color: colors.bad }}>{tr('Remove')}</Text></Pressable>
               </View>
             ) : null}
@@ -99,7 +122,7 @@ export default function Mind() {
             </View>
           </View>
         ) : <Button kind="plain" title={tr('+ Add a social-media session by hand')} onPress={() => setAdding(true)} />)}
-        <Note>{tr('Content quality earns up to 18 points and staying within your {limit}-minute limit up to 12. Learning and AI tools never count against the limit.', { limit: profile.mediaLimit })}</Note>
+        <Note>{tr('Content quality earns up to 18 points and staying within your {limit}-minute limit up to 12. Learning and AI tools never count against the limit; music, podcasts and apps played in the background are not scored.', { limit: profile.mediaLimit })}</Note>
       </ScreenTimeCard></Anchor>
     </Screen>
   );

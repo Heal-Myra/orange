@@ -59,7 +59,7 @@ export const getMealCheck = (id: string) =>
 
 export const analyseMealText = (text: string) => call<MealResult>('meal_text', { text });
 
-export interface ScreenTimeResult { sessions: { platform: string; app: string; minutes: number; category: ContentCategoryId; group?: 'social' | 'learning' | 'tool' }[]; period: string; date?: string | null; note: string }
+export interface ScreenTimeResult { sessions: { platform: string; app: string; minutes: number; category: ContentCategoryId; group?: 'social' | 'learning' | 'tool' | 'listening' }[]; period: string; date?: string | null; note: string }
 export const readScreenTime = (image_base64: string, media_type: string, today: string) => call<ScreenTimeResult>('screen_time', { image_base64, media_type, today });
 
 /** A photo attached with "+" in a text box: a notebook page, a list or a screenshot (founder, 30 Oct 2026). */

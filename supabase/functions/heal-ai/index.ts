@@ -340,12 +340,13 @@ Reply with JSON only:
 Put each in one group:
 - "social": social media, video, messaging, news, games (Instagram, YouTube, WhatsApp, Facebook, X/Twitter, LinkedIn, Snapchat, Telegram, Reddit, ShareChat, Moj, Netflix, Hotstar, news apps, games).
 - "learning": AI assistants and learning (Claude, ChatGPT, Gemini, Perplexity, Kindle, Audible, Coursera, Duolingo, Udemy, Notion, Google Docs, books, podcasts about learning).
+- "listening": music, podcasts and radio that mostly play in the background, in the car or while doing something else (YouTube Music, Spotify, JioSaavn, Gaana, Wynk, Apple Music, Amazon Music, Pocket FM, Podcasts, radio apps). Founder, 13 Dec 2026: not scored.
 - "tool": everyday tools (Google Pay, PhonePe, Paytm, banking, Maps, Uber, Ola, Calculator, Settings, Camera, Photos, Phone, Clock, shopping, food delivery, plain web search like google.com, Safari or Chrome when no site is named).
 For each, give the platform (one of Instagram, YouTube, WhatsApp, Facebook, X, LinkedIn, or Other), the app name as shown, whole minutes, the group, and the most likely kind of content from: ${CATEGORIES}
-(typical defaults: Instagram scrolling, YouTube fun, WhatsApp connect, LinkedIn news, Facebook scrolling, X news; learning group = learning; tool group = news).
+(typical defaults: Instagram scrolling, YouTube fun, WhatsApp connect, LinkedIn news, Facebook scrolling, X news; learning group = learning; listening and tool groups = news).
 If the screenshot shows a week, use the daily average if shown, otherwise divide by 7.
 The day the screenshot shows: today is ${today || 'unknown'}. If it shows a specific day (e.g. "Saturday, 24 October" or "Yesterday"), give that date as YYYY-MM-DD (same year as today unless that would be in the future); "Today" = today; a week = null.
-Reply with JSON only: {"sessions":[{"platform":"YouTube","app":"name as shown","minutes":number,"group":"social"|"learning"|"tool","category":"one of the categories"}],"period":"today"|"daily average"|"unclear","date":"YYYY-MM-DD"|null,"note":"one short sentence"}
+Reply with JSON only: {"sessions":[{"platform":"YouTube","app":"name as shown","minutes":number,"group":"social"|"learning"|"listening"|"tool","category":"one of the categories"}],"period":"today"|"daily average"|"unclear","date":"YYYY-MM-DD"|null,"note":"one short sentence"}
 If this is not a Screen Time screenshot: {"sessions":[],"period":"unclear","date":null,"note":"This does not look like a Screen Time screenshot."}`,
         { media_type: String(p.media_type ?? 'image/jpeg'), data: String(p.image_base64 ?? '') }));
     }
