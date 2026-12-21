@@ -16,7 +16,7 @@ import { CheckLine, MealPhoto } from '../../components/MealPhoto';
 import { MissedMeal } from '../../components/MissedMeal';
 import { MeasureDay } from '../../components/MeasureDay';
 import { FitnessTestCard } from '../../components/FitnessTestCard';
-import { CadenceCoach, DinnerWalk } from '../../components/MoveExtras';
+import { CadenceCoach, DinnerWalk, LoosenRow } from '../../components/MoveExtras';
 import { CoolRoom } from '../../components/CoolRoom';
 import { ProteinTopUp } from '../../components/ProteinTopUp';
 import { FoodPlanRow } from '../../components/FoodPlan';
@@ -194,6 +194,7 @@ export default function Body() {
           ...(h?.activeKcal != null ? [{ id: 'energy', color: PASTEL.peach, label: tr('Active energy'), value: h.activeKcal / 400, text: `${Math.round(h.activeKcal)} kcal` }] : []),
         ]} />
         <CareNote part="move" />
+        <LoosenRow />
         <DinnerWalk />
         <CadenceCoach />
         <Expandable key={date + 'moved'} icon="list-outline" title={tr('Details')} status={tr('Steps, minutes and workouts')} defaultOpen={day.activity.steps == null && day.activity.activeMin == null}>

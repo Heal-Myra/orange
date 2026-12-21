@@ -11,7 +11,7 @@ export type SetAim = 'energy' | 'calm' | 'focus';
 export const SET_AIMS: SetAim[] = ['energy', 'calm', 'focus'];
 export const ROUND = 90, ROUND_REST = 30, BETWEEN = 30, ROUNDS = 3;
 
-type P = Exclude<MixPart, 'arrive' | 'om' | 'still' | 'close' | 'rest'>;
+type P = Exclude<MixPart, 'arrive' | 'om' | 'still' | 'close' | 'rest' | 'joints'>;
 /** Daytime sets; in the evening (from 6 pm) Energy turns calmer, like the rest of the app (no energising breaths at night). */
 export function setFor(aim: SetAim, hour: number): P[] {
   if (aim === 'energy') return hour >= 18 || hour < 5 ? ['ujjayi', 'anulom', 'belly'] : ['ujjayi', 'bhastrika', 'kapalbhati'];

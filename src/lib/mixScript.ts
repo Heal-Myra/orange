@@ -4,7 +4,7 @@
 // pace of the quick breaths, a gentle chime marks each nostril switch, the breath circle follows every breath, and a
 // tanpura plays underneath. Daytime only; at night, when unwell, or with a care plan the calmer plan in pranayama.ts runs.
 
-export type MixPart = 'arrive' | 'bhastrika' | 'kapalbhati' | 'anulom' | 'bhramari' | 'om' | 'still' | 'close' | 'belly' | 'box' | 'ujjayi' | 'rest';
+export type MixPart = 'arrive' | 'bhastrika' | 'kapalbhati' | 'anulom' | 'bhramari' | 'om' | 'still' | 'close' | 'belly' | 'box' | 'ujjayi' | 'rest' | 'joints';
 export interface MixEvent {
   at: number;                       // seconds from the start
   part: MixPart;
@@ -17,6 +17,7 @@ export interface MixEvent {
   count?: number;                   // a slow phase of this many seconds: the screen counts 1, 2, 3… beside the word
   layers?: 'in' | 'out';            // show belly → chest → collarbones (in) or the reverse (out) through the phase
   n?: number; of?: number;          // quick breaths: breath n of `of` on screen
+  title?: string;                   // the heading above the timer (the loosen-up shows each movement's name)
 }
 
 /** Adds an event at the current time and moves the clock on by `secs`. */
@@ -45,6 +46,7 @@ export const MIX_SOURCES: Record<MixPart, string> = {
   close: '',
   belly: 'Ayush Common Yoga Protocol: slow, steady, controlled breathing',
   box: 'Sama vritti (equal breath), held gently',
+  joints: 'Ayush Common Yoga Protocol: loosening practices (Chalan kriya); the sukshma vyayama tradition',
   ujjayi: 'Hatha Yoga Pradipika 2.51–53; Ayush guidance: slow, never forced',
   rest: '',
 };
@@ -135,4 +137,4 @@ export function mixScript(minutes: number): { events: MixEvent[]; total: number 
 /** Every line Myra speaks or shows, for the voice to be made ready before the session starts. */
 export const mixLines = (minutes: number) => Array.from(new Set(mixScript(minutes).events.flatMap(e => [e.say, e.show]).filter((x): x is string => !!x)));
 export const MIX_PARTS: MixPart[] = ['arrive', 'bhastrika', 'kapalbhati', 'anulom', 'bhramari', 'om', 'still', 'close'];
-export const MIX_NAMES: Record<MixPart, string> = { arrive: 'Arrive', bhastrika: 'Bhastrika', kapalbhati: 'Kapalbhati', anulom: 'Anulom Vilom', bhramari: 'Bhramari', om: 'Om', still: 'Stillness', close: 'Close', belly: 'Belly breathing', box: 'Box breathing', ujjayi: 'Ujjayi', rest: 'Rest' };
+export const MIX_NAMES: Record<MixPart, string> = { arrive: 'Arrive', bhastrika: 'Bhastrika', kapalbhati: 'Kapalbhati', anulom: 'Anulom Vilom', bhramari: 'Bhramari', om: 'Om', still: 'Stillness', close: 'Close', belly: 'Belly breathing', box: 'Box breathing', ujjayi: 'Ujjayi', rest: 'Rest', joints: 'Joint loosening' };

@@ -76,7 +76,7 @@ export interface DayLog {
   phoneFrom?: { date: string; media: MediaSession[]; noMedia?: boolean };
   fromDay?: import('./neosapien').FromDay; // NeoSapien suggestions for this day and what was said yes/no to (decision 0050)
   savedAt?: string; // when this day was last changed (ISO); the newer copy wins between phone and account
-  activity: { steps?: number; activeMin?: number; source?: string; stepsTyped?: boolean; activeTyped?: boolean; dinnerWalk?: number }; // dinnerWalk: minutes walked within 45 min of dinner (16 Nov 2026) // *Typed: the person's own number wins over Apple Health
+  activity: { steps?: number; activeMin?: number; source?: string; stepsTyped?: boolean; activeTyped?: boolean; dinnerWalk?: number; loosen?: number }; // loosen: minutes of the guided morning loosen-up (22 Dec 2026) // dinnerWalk: minutes walked within 45 min of dinner (16 Nov 2026) // *Typed: the person's own number wins over Apple Health
   sleep: { hours?: number; quality?: 1 | 2 | 3 | 4 | 5; source?: string; bedAt?: string; room?: 'warm' | 'ok' | 'cold' }; // room: how the room felt (16 Nov 2026) // bedAt: when sleep began (Apple Health), for dinner timing // source 'Typed in' = the person's own number wins over Apple Health
   meals: Meal[];
   fasting?: boolean;
@@ -120,6 +120,7 @@ export interface DayLog {
     gratitude?: string[];   // up to four things I am grateful for (10 points each)
     thought?: string;       // my thought for the day
     forgave?: boolean;      // the weekly forgiveness practice, done today (+5 Soul; 16 Nov 2026)
+    newPerson?: string;     // one new person this week: who and where (+3 Soul; 22 Dec 2026)
     reflection?: { proud?: string; hard?: string; next?: string }; // Sunday voice reflection, in Myra's words (16 Nov 2026)
   };
   stressCheck?: { slot: number; felt: boolean; at: string }; // the person's answer to "Felt stressed around …?" (decision 0072)
