@@ -90,6 +90,8 @@ oxygen are read and kept (shown as Night vitals) but not scored yet; they are fo
 
 ## Small extras (16 Nov 2026)
 - **Walk after dinner:** 10 minutes or more of walking (about 1,000 steps, from Apple Health) within 45 minutes of dinner adds **2** to Movement. Movement stays at most 30.
+- **Morning loosen-up:** the guided 10-minute loosen-up (8 minutes or more) adds **2** to Movement (from 22 Dec 2026, decision 0076). Movement stays at most 30.
+- **Someone new this week:** writing who you said hello to adds **3** to Soul on that day (from 22 Dec 2026, decision 0076).
 - **Forgiveness practice:** once a week, the 5-minute guided letting-go adds **5** to Soul that day. Soul stays at most 100.
 
 ## Soul from 16 Nov 2026 (founder)
