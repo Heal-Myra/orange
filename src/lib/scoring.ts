@@ -110,6 +110,8 @@ export const DEVICE_QUALITY_FROM = '2026-11-15';
  *  most 30), and the weekly forgiveness practice adds 5 to Soul (still at most 100). */
 export const EXTRAS_FROM = '2026-11-16';
 export const DINNER_WALK_MIN = 10, DINNER_WALK_PTS = 2, FORGIVE_PTS = 5;
+/** The guided morning loosen-up (founder, 22 Dec 2026): 8 minutes or more adds 2 to Movement, like the walk after dinner. */
+export const LOOSEN_FROM = '2026-12-22', LOOSEN_MIN = 8, LOOSEN_PTS = 2;
 export function deviceQuality(st: { deep?: number; rem?: number; awake?: number } | undefined, hours?: number): number | null {
   if (!st || st.deep == null || st.rem == null || !hours) return null;
   const restorative = Math.min(1, (st.deep + st.rem) / hours / 0.4);
@@ -172,7 +174,8 @@ export function bodyScore(d: DayLog, P: Profile, now: Date = new Date()): BodySc
 
   // Body = Food 40 + Sleep 30 + Movement 30 (founder, 24 Oct 2026).
   const walked = (d.date ?? '') >= EXTRAS_FROM && (a.dinnerWalk ?? 0) >= DINNER_WALK_MIN ? DINNER_WALK_PTS : 0;
-  const movement = hasAct ? Math.min(30, 15 * c01((a.steps ?? 0) / P.steps) + 15 * c01((a.activeMin ?? 0) / P.active) + walked) : 0;
+  const loosened = (d.date ?? '') >= LOOSEN_FROM && (a.loosen ?? 0) >= LOOSEN_MIN ? LOOSEN_PTS : 0;
+  const movement = hasAct ? Math.min(30, 15 * c01((a.steps ?? 0) / P.steps) + 15 * c01((a.activeMin ?? 0) / P.active) + walked + loosened) : 0;
 
   let sleep = 0;
   if (hasSleep) {

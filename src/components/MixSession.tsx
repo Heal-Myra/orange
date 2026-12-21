@@ -25,7 +25,8 @@ type Player = ReturnType<NonNullable<typeof Audio>['createAudioPlayer']>;
 const C = { bg: '#C4E4F8', ring: '#A9D3EE', ink: '#111111', muted: '#41606E', glow: '#E0794F', calm: '#2F86B5' };
 const CAUTION = 'Bhastrika and Kapalbhati are strong breaths: skip them with heart problems, high blood pressure, dizziness, hernia, ulcers, pregnancy or right after a meal. Skip Bhramari with an ear or nose infection. Never force the breath; stop if dizzy.';
 
-export function MixSession({ minutes, gLang, set, setName }: { minutes: number; gLang: string; set?: { events: MixEvent[]; total: number; lines: string[] }; setName?: string }) {
+export function MixSession({ minutes, gLang, set, setName, kind }: { minutes: number; gLang: string; set?: { events: MixEvent[]; total: number; lines: string[] }; setName?: string; kind?: 'move' }) {
+  const move = kind === 'move'; // the morning loosen-up (22 Dec 2026): same player, counted in Movement
   const { update } = useHeal();
   // A three-practice set for an aim plays in the same player (founder, 11 Dec 2026).
   const { events, total } = useMemo(() => set ?? mixScript(minutes), [minutes, set]);
@@ -76,7 +77,7 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
   const save = () => {
     if (saved.current) return;
     const m = Math.round(played.current / 60000);
-    if (m > 0) { saved.current = true; update(d => addSession(d, 'guided', setName ?? "Myra's mix", m)); }
+    if (m > 0) { saved.current = true; update(d => { if (move) d.activity.loosen = (d.activity.loosen ?? 0) + m; else addSession(d, 'guided', setName ?? "Myra's mix", m); }); }
   };
 
   // One clock for the whole session; events fire when their time comes, pausing stops the clock and the background sound.
@@ -106,18 +107,18 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
   return (
     <FullScreen style={{ flex: 1, backgroundColor: C.bg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 }}>
-        <Text style={{ color: C.glow, fontWeight: '700', letterSpacing: 1 }}>{tr('HAPPY ORANGE · BREATHE')}</Text>
+        <Text style={{ color: C.glow, fontWeight: '700', letterSpacing: 1 }}>{move ? tr('HAPPY ORANGE · MOVE') : tr('HAPPY ORANGE · BREATHE')}</Text>
         <Pressable onPress={close} hitSlop={12} accessibilityLabel={tr('Close')}><Ionicons name="close" size={26} color={C.muted} /></Pressable>
       </View>
       {!started ? (
         <View style={{ flex: 1, paddingHorizontal: 28, justifyContent: 'center', gap: 14 }}>
           <Text style={{ color: C.ink, fontSize: 30, fontWeight: '600' }}>{tr(setName ?? "Myra's mix")}</Text>
           <Text style={{ color: C.muted, fontSize: 16, lineHeight: 23 }}>{tr('{n} minutes', { n: Math.round(total / 60) })} · {parts.filter(p => !set || (p !== 'arrive' && p !== 'rest')).map(p => tr(MIX_NAMES[p])).join(' → ')}</Text>
-          <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>{tr('From the Hatha Yoga Pradipika and the Ayush Common Yoga Protocol.')}</Text>
-          <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{!set || parts.some(p => p === 'bhastrika' || p === 'kapalbhati') ? tr(CAUTION)
+          <Text style={{ color: C.muted, fontSize: 13, lineHeight: 19 }}>{move ? tr('From the Ayush Common Yoga Protocol (loosening practices) and the sukshma vyayama tradition.') : tr('From the Hatha Yoga Pradipika and the Ayush Common Yoga Protocol.')}</Text>
+          <Text style={{ color: C.glow, fontSize: 14, lineHeight: 20 }}>{move ? tr('Move slowly and only as far as is comfortable. Skip any movement that hurts.') : !set || parts.some(p => p === 'bhastrika' || p === 'kapalbhati') ? tr(CAUTION)
             : parts.includes('bhramari') ? tr('Skip Bhramari with an ear or nose infection. Never force the breath; stop if dizzy.') : tr('Never force the breath; stop if dizzy.')}</Text>
-          {set ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Each practice: 3 rounds of 1½ minutes with ½ minute rest; ½ minute between practices.')}</Text> : null}
-          <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Sit tall on an empty stomach. Myra first tells you the plan, shows each practice, then calls every breath.')}</Text>
+          {set && !move ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr('Each practice: 3 rounds of 1½ minutes with ½ minute rest; ½ minute between practices.')}</Text> : null}
+          <Text style={{ color: C.muted, fontSize: 14 }}>{move ? tr('Standing, or seated on a chair. Myra shows each movement, then counts every round with you.') : tr('Sit tall on an empty stomach. Myra first tells you the plan, shows each practice, then calls every breath.')}</Text>
           <BedSoundChoice pal={{ ink: C.ink, muted: C.muted, accent: C.glow, chip: C.ring }} onPick={onPick} />
           {translating || preparing ? <Text style={{ color: C.muted, fontSize: 14 }}>{tr("Preparing Myra's voice…")}</Text> : null}
           <Pressable disabled={translating || preparing} onPress={() => { setStarted(true); setPlaying(true); }} accessibilityRole="button"
@@ -128,8 +129,8 @@ export function MixSession({ minutes, gLang, set, setName }: { minutes: number; 
       ) : done ? (
         <View style={{ flex: 1, paddingHorizontal: 28, justifyContent: 'center', gap: 12 }}>
           <Ionicons name="checkmark-circle" size={56} color={C.calm} />
-          <Text style={{ color: C.ink, fontSize: 26, fontWeight: '600' }}>{tr('Well done. Sit for a moment before you get up.')}</Text>
-          <Text style={{ color: C.muted, fontSize: 16 }}>{tr('Your minutes are added to Breathing & meditation.')}</Text>
+          <Text style={{ color: C.ink, fontSize: 26, fontWeight: '600' }}>{move ? tr('Well done. A loose, easy body for the day.') : tr('Well done. Sit for a moment before you get up.')}</Text>
+          <Text style={{ color: C.muted, fontSize: 16 }}>{move ? tr('Added to Movement.') : tr('Your minutes are added to Breathing & meditation.')}</Text>
         </View>
       ) : (
         <>
