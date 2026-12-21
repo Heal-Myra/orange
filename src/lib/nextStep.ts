@@ -11,7 +11,9 @@ export interface Step { id: StepId; pillar: 'body' | 'mind' | 'soul'; card: stri
 
 const c01 = (x: number) => Math.max(0, Math.min(1, x));
 /** After 9:30 pm (or before 5 am) only winding down, never a target to chase (founder, 22 Oct 2026). */
-export const isBedtime = (hour: number) => hour >= 21.5 || hour < 5;
+/** Night: from 9:30 pm, and after midnight only until 3 am (founder, 22 Dec 2026: woke at 4 am and was offered Yoga
+ *  Nidra). From 3 am someone awake is starting the day, the traditional early hours for practice, not going to bed. */
+export const isBedtime = (hour: number) => hour >= 21.5 || hour < 3;
 
 /** Which steps suit this hour more than others: morning for stillness and sleep, midday for food and doing, evening for the heart. */
 function preferred(hour: number): StepId[] {

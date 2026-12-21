@@ -35,7 +35,13 @@ describe("Myra's one recommendation", () => {
     d.mind = { meditationMin: 20 };
     const ids = candidates(d, P, wellBeing(d, P), 23).map(x => x.id);
     expect(ids).not.toContain('nidra');
-    expect(nextStep(d, P, wellBeing(d, P), 4)).toBeNull();
+    expect(nextStep(d, P, wellBeing(d, P), 2)).toBeNull();
+  });
+
+  it('at 4 am someone awake starts the day: no Yoga Nidra (22 Dec 2026)', () => {
+    const ids = candidates(day(), P, wellBeing(day(), P), 4.2).map(x => x.id);
+    expect(ids).not.toContain('nidra');
+    expect(ids).toContain('meditation');
   });
 
   it('does not suggest a meal in the middle of a chosen fast', () => {
