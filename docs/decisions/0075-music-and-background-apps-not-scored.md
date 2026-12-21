@@ -1,6 +1,6 @@
 # 0075 — Music and apps played in the background are not scored
 
-Date: 13 Dec 2026 · Decided by: founder
+Date: 13 Dec 2026 · Decided by: founder (go on 22 Dec 2026)
 
 ## Decision
 - Music, podcast and radio apps (YouTube Music, Spotify, JioSaavn, Gaana, Wynk, Apple Music, Amazon Music, Pocket FM,
