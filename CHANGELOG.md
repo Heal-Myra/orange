@@ -4,6 +4,7 @@
 - Body › Movement: "Morning loosen-up", 10 minutes of guided joint movements from neck to toes, every round counted by Myra; +2 to Movement.
 - Gratitude journal: "Someone new this week", say hello to one new person; +3 to Soul.
 - Night now ends at 3 am, so an early riser is offered a morning practice, not Yoga Nidra.
+- The daily habit shows only on Today, no longer in Clear your mind (repeating bills and other to-dos stay there).
 
 ## 13 Dec 2026 — Music in the car no longer costs Mind points (decision 0075)
 - Music, podcast and radio apps (YouTube Music, Spotify, JioSaavn…) show as "in the background, not scored" and never count toward the social limit or quality.
