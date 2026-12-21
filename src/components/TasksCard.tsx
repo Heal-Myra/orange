@@ -58,7 +58,8 @@ export function TasksCard() {
   // Recurring items (bills, EMIs, daily practices) are simply to-dos that come back (founder, 10 Nov 2026).
   const { habits } = useTasks();
   const [yy, mm, dd] = today.split('-').map(Number);
-  const repeatsToday = habitsToday(habits, new Date(yy, mm - 1, dd));
+  // The daily habit lives only on Today (founder, 22 Dec 2026); bills and other repeats stay here.
+  const repeatsToday = habitsToday(habits, new Date(yy, mm - 1, dd)).filter(h => h.repeat !== 'daily' && h.repeat !== 'weekdays');
   const repeatsHere = repeatsToday.filter(h => h.area === area);
 
   return (
