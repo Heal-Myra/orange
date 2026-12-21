@@ -79,6 +79,11 @@ export const whatIsThis = (image_base64: string, media_type: string) => call<{ k
 export const readSelfie = (image_base64: string, media_type: string) =>
   call<Partial<import('./face').FaceReading> & { isFace?: boolean; note?: string }>('read_selfie', { image_base64, media_type });
 
+export interface ClothReading { isClothing?: boolean; name: string; kind: string; colour: string; dress: string; season?: string; note?: string }
+export const readWardrobeItem = (image_base64: string, media_type: string) => call<ClothReading>('wardrobe_item', { image_base64, media_type });
+export const planOutfit = (payload: { items: { id: string; name: string; kind: string; colour: string; dress: string; worn?: string }[]; occasion: string[]; todos: string[]; weather: string; sex?: string; avoid?: string[]; when?: 'today' | 'tomorrow' }) =>
+  call<{ ids: string[]; why: string; missing?: string }>('outfit', payload);
+
 export interface GoalReading { goal: 'lose' | 'keep' | 'gain'; kg: number | null; weeks: number | null; aims: string; verdict: string; message: string }
 /** Myra reads a goal written in plain words (About you). */
 export const understandGoal = (goal: string, me: { age: number; sex: string; heightCm: number; weightKg: number }, today: string) =>
@@ -105,7 +110,7 @@ export const reflectOnAction = (text: string) => call<Reflection>('reflect_actio
 
 export interface ChatAttachment { kind: 'image' | 'pdf' | 'text'; name: string; uri?: string }
 /** What Myra found in a picture and offers to add to the day (decision 0046). */
-export interface Offer { kind: Exclude<UploadKind, 'other'> | 'fast' | 'infofast' | 'calm'; title: string; lines: string[]; where: string; data: unknown; state?: 'added' | 'no' }
+export interface Offer { kind: Exclude<UploadKind, 'other'> | 'fast' | 'infofast' | 'calm' | 'care'; title: string; lines: string[]; where: string; data: unknown; state?: 'added' | 'no' }
 export interface ChatMessage { role: 'user' | 'myra'; text: string; attach?: ChatAttachment; offer?: Offer }
 /** The file itself, sent once with the question it belongs to (never stored in the chat history). */
 export interface AttachmentData { kind: 'image' | 'pdf' | 'text'; name: string; media_type?: string; data?: string; text?: string }
@@ -117,7 +122,8 @@ export type MyraAction =
   | { type: 'meal'; words: string }
   | { type: 'fast'; on: boolean }
   | { type: 'infofast'; hours: number }
-  | { type: 'calm' };
+  | { type: 'calm' }
+  | { type: 'care'; item: string; every?: number | null; book?: boolean };
 
 /** Myra, the in-app assistant: answers using the person's own summary and the screen they are on. */
 export const askMyra = (messages: ChatMessage[], context: string, page: string, attachment?: AttachmentData, style?: string) =>

@@ -230,7 +230,7 @@ export default function Body() {
         </Card></Anchor>
       ) : null}
 
-      <FaceCard />
+      <Anchor id="face"><FaceCard /></Anchor>
 
       {h && (h.restingHr != null || h.hrv != null || h.vo2max != null) ? (
         <Card>

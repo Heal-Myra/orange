@@ -18,6 +18,7 @@ import { WEIGHT_NUDGE, usesScale, weighedOn } from '../lib/weightNudge';
 import { SLOTS, needsNudge, type Slot } from '../lib/missedMeal';
 import { measureDue } from '../lib/measure';
 import { SPACES, againOn } from '../lib/spaces';
+import { careItem, careRows } from '../lib/selfcare';
 
 // Arrived with build 7; older installed builds simply schedule nothing.
 let N: typeof import('expo-notifications') | null = null;
@@ -62,6 +63,11 @@ export function ReminderScheduler() {
   // Spaces (decision 0055): at 10 am on the day an after photo is due, one gentle nudge.
   const spaces = profile.me?.spaces ?? {};
   const spacesOn = !!profile.me; // Spaces lives with About you
+  // The Stylist (decision 0077): 9 am on the day a weekly or monthly self-care item falls due, and for a booking the
+  // evening before (7 pm) and an hour before.
+  const careDue = careRows(profile.selfCare, todayISO()).filter(r => r.item.rhythm !== 'daily' && !r.booking && r.dueOn)
+    .map(r => `${r.item.id}@${r.dueOn}`).join(',');
+  const careBooked = (profile.selfCare?.bookings ?? []).filter(b => Date.parse(b.at) > Date.now()).map(b => `${b.item}@${b.at}@${b.salon ?? ''}`).join(',');
   const spacesDue = SPACES.flatMap(x => (spaces[x.id] ? [`${x.id}@${againOn(spaces[x.id]!)}`] : [])).join(',');
 
   useEffect(() => {
@@ -84,6 +90,36 @@ export function ReminderScheduler() {
           content: { title: tr('Information fast complete'), body: tr('Well done. Come back to the world gently, one app at a time.'), data: { kind: 'fast', lang: lang() } },
           trigger: { type: Notif.SchedulableTriggerInputTypes.DATE, date: new Date(fastUntil) },
         });
+      }
+      for (const cd of careDue ? careDue.split(',') : []) {
+        const [cid, on] = cd.split('@');
+        const item = careItem(cid); if (!item) continue;
+        let when = new Date(`${on}T09:00:00`);
+        if (when.getTime() < now) { when = new Date(); when.setHours(9, 0, 0, 0); if (when.getTime() <= now + 30_000) when.setDate(when.getDate() + 1); }
+        await Notif.scheduleNotificationAsync({
+          content: { title: tr('Self-care'), body: item.where === 'salon' ? tr('{name} is due. Book it in one tap.', { name: tr(item.name) }) : tr('{name} is due today.', { name: tr(item.name) }), data: { kind: 'care', id: cid, lang: lang() } },
+          trigger: { type: Notif.SchedulableTriggerInputTypes.DATE, date: when },
+        });
+        if (cancelled) return;
+      }
+      for (const cb of careBooked ? careBooked.split(',') : []) {
+        const [cid, iso, salonName] = cb.split('@');
+        const item = careItem(cid); if (!item) continue;
+        const appt = new Date(iso);
+        const time = appt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+        const eve = new Date(appt); eve.setDate(eve.getDate() - 1); eve.setHours(19, 0, 0, 0);
+        const hour = new Date(appt.getTime() - 3600_000);
+        for (const [when, body] of [
+          [eve, tr('Tomorrow {time}: {name}{at}.', { time, name: tr(item.name), at: salonName ? ` · ${salonName}` : '' })],
+          [hour, tr('In one hour: {name}{at}.', { name: tr(item.name), at: salonName ? ` · ${salonName}` : '' })],
+        ] as [Date, string][]) {
+          if (when.getTime() <= now + 30_000) continue;
+          await Notif.scheduleNotificationAsync({
+            content: { title: tr('Self-care'), body, data: { kind: 'care', id: cid, lang: lang() } },
+            trigger: { type: Notif.SchedulableTriggerInputTypes.DATE, date: when },
+          });
+          if (cancelled) return;
+        }
       }
       for (const offset of [0, 1]) {
         const day = new Date(); day.setDate(day.getDate() + offset);
@@ -176,12 +212,13 @@ export function ReminderScheduler() {
         else if (kind === 'measure') router.navigate({ pathname: '/body', params: { card: 'body', at: String(Date.now()) } });
         else if (kind === 'meal-missed') router.navigate({ pathname: '/body', params: { card: 'food', at: String(Date.now()) } });
         else if (kind === 'space') router.push({ pathname: '/spaces', params: { id: String((r.notification.request.content.data as { id?: string }).id ?? '') } });
+        else if (kind === 'care') router.navigate({ pathname: '/body', params: { card: 'face', at: String(Date.now()) } });
         else if (kind === 'weight') router.navigate({ pathname: '/body', params: { card: 'body', at: String(Date.now()) } });
       });
     } catch { tap = null; }
     const sub = AppState.addEventListener('change', s => { if (s === 'active') plan().catch(() => {}); });
     return () => { cancelled = true; sub.remove(); tap?.remove(); };
-  }, [routine, open, fastingToday, habits, doneKey, weighed, scale, fastUntil, mealsToday, spacesDue, spacesOn, measureToday]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [routine, open, fastingToday, habits, doneKey, weighed, scale, fastUntil, mealsToday, spacesDue, spacesOn, measureToday, careDue, careBooked]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 }

@@ -16,6 +16,7 @@ import { useAttach } from './AttachPlus';
 import { selfieReading } from './FeelingCard';
 import { Card, CardHead, Heading, Note, Score } from './ui';
 import { MyraLine } from './MyraLine';
+import { SelfCare } from './SelfCare';
 
 /** Numbers stay calm (founder, 31 Oct 2026: no red for concerns; light and minimalist): soft green when good, grey otherwise. */
 const tone = (v: number) => (v >= 80 ? colors.good : colors.muted);
@@ -140,6 +141,8 @@ export function FaceCard() {
           )}
           {plus.status}
         </View>
+      {/* The Stylist (decision 0077): self-care rhythms, folded away (today's look is on Today). */}
+      <SelfCare />
       <MyraLine card="face" />
     </Card>
   );

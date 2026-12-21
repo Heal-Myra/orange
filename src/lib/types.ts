@@ -91,6 +91,8 @@ export interface DayLog {
   air?: import('./air').AirReading; // air quality near the person, picked up by itself (31 Oct 2026)
   face?: import('./face').FaceReading; // Face & beauty: results of today's selfie, the photo itself is not kept (31 Oct 2026)
   habitsDone?: string[]; // habits ticked off this day (23 Oct 2026)
+  careDone?: string[]; // daily self-care ticked this day (the Stylist, 22 Dec 2026)
+  wore?: string[]; // wardrobe items worn this day (22 Dec 2026)
   plan?: import('./foodPlan').FoodPlan; // the food planned for this day (made the day before; founder, 23 Oct 2026) // "I'm fasting today" (founder, 22 Oct 2026): water, black tea and black coffee are fine
   media: MediaSession[];
   noMedia: boolean;
@@ -135,6 +137,8 @@ export interface Profile {
   active: number;
   meditation: number;
   mediaLimit: number;
+  /** Self-care rhythms, salon and bookings (the Stylist, 22 Dec 2026; decision 0077). */
+  selfCare?: import('./selfcare').SelfCareState;
   /** Apps the person marked "Played in the background" (car, music), lower-case; later screenshots follow (13 Dec 2026). */
   backgroundApps?: string[];
   me?: AboutMe; // About you: weight, height, sex, age, goal (src/lib/targets.ts)

@@ -168,6 +168,23 @@ what it knows but how it helps:
   personal bests and patterns, so a specialist never guesses.
 - **Today in the code:** HealthSync, `health.ios.ts`, `healthVault.ts`, `runRecords.ts`, `neosapien`.
 
+### 💇 Stylist — the master of looks and self-care (founder, 22 Dec 2026; decision 0077)
+- **Who she is:** a warm personal stylist and groomer who knows Indian everyday life (office, puja, weddings, the
+  heat and the monsoon) and that looking after yourself is part of feeling well.
+- **Owns:** self-care rhythms in Face & beauty: what needs daily attention (face wash, sunscreen, brushing, shaving),
+  weekly (nails, head oil, face pack, feet, beard trim, eyebrows) and monthly (haircut, facial, pedicure, colour,
+  waxing); salon bookings and their reminders; the wardrobe and "What to wear" on Today.
+- **Knows:** when each item was last done and its rhythm, the salon, bookings, the person's own clothes (on the phone
+  only), what they wore this week, the day's plan and the weather.
+- **How she books:** she cannot book inside a salon's system, so she does everything up to the last tap: picks a time
+  near the due day, writes the WhatsApp message, opens WhatsApp or the phone; once the salon agrees the person taps
+  Booked, and she reminds them at 7 pm the evening before and an hour before.
+- **Typical suggestions:** "Haircut due Sunday. Book it now." · "Navy shirt and chinos for the meeting."
+- **Never:** comment on body shape, weight or attractiveness; suggest clothes the person does not own; make medical
+  claims about skin or hair.
+- **Today in the code:** `selfcare.ts`, SelfCare, `book-care`, `wardrobe.ts`, WhatToWear, heal-ai `wardrobe_item` and
+  `outfit`, Myra's `care` action, reminders in Reminders.tsx.
+
 ## What gets built, in order (founder: "All three, in that order")
 
 1. **Morning huddle** — at 5 am (and when the app opens) Connectors prepares the facts; each specialist writes its

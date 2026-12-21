@@ -12,6 +12,7 @@ import { tr } from './i18n';
 import { useLogMeals } from './logMeals';
 import { CONTENT_CATEGORIES, LISTENING_APP } from './scoring';
 import { useHeal } from './store';
+import { careItem, starterItems } from './selfcare';
 import { useTasks } from './tasks';
 import type { MediaSession } from './types';
 
@@ -20,7 +21,7 @@ const catName = (id: string) => tr(CONTENT_CATEGORIES.find(c => c.id === id)?.na
 export function useSmartUpload() {
   const logMeals = useLogMeals();
   const updatePhoneOn = usePhoneUpdate();
-  const { updateOn } = useHeal();
+  const { updateOn, profile, setProfile } = useHeal();
   const { add, addHabit, planHabit, habits: habitList } = useTasks();
 
   /** Look at a picture; an offer to add it, or null when it is not something a card takes (Myra then just talks). */
@@ -98,6 +99,15 @@ export function useSmartUpload() {
       });
       return tr('Added to your Gratitude journal. Empty boxes only; nothing you wrote was changed.');
     }
+    if (o.kind === 'care') {
+      // The Stylist (decision 0077): turn a self-care rhythm on (and its gap), then open booking for salon items.
+      const c = o.data as { item: string; every?: number; book?: boolean };
+      const st = profile.selfCare ?? { items: starterItems(profile.me?.sex) };
+      const items = st.items.some(x => x.id === c.item) ? st.items.map(x => (x.id === c.item ? { ...x, on: true, every: c.every ?? x.every } : x)) : [...st.items, { id: c.item, on: true, every: c.every }];
+      setProfile({ ...profile, selfCare: { ...st, items, setUp: true } });
+      if (c.book) { router.push({ pathname: '/book-care', params: { item: c.item } }); return tr('Pick a time; Myra writes the message.'); }
+      return tr('Added to Self-care in Face & beauty. Myra will remind you.');
+    }
     if (o.kind === 'calm') { router.push('/calm'); return tr('Starting your 2-minute grounding.'); }
     if (o.kind === 'infofast') {
       const h = (o.data as { hours: number }).hours, now = new Date();
@@ -130,6 +140,12 @@ export function useSmartUpload() {
         out.push({ kind: 'fast', title: a.on ? tr("I'm fasting today") : tr('Not fasting today'), where: tr('Food'), data: { on: !!a.on }, lines: [] });
       } else if (a.type === 'calm') {
         out.push({ kind: 'calm', title: tr('A 2-minute grounding'), where: tr('Mind'), data: {}, lines: [tr('Five things you see, four you hear… slow and steady.')] });
+      } else if (a.type === 'care' && careItem(a.item)) {
+        const it = careItem(a.item)!;
+        const every = a.every && a.every >= 1 && a.every <= 120 ? Math.round(a.every) : undefined;
+        const book = !!a.book && it.where === 'salon';
+        out.push({ kind: 'care', title: `${it.icon} ${tr(it.name)}`, where: tr('Face & beauty'), data: { item: it.id, every, book },
+          lines: [it.rhythm === 'daily' ? tr('Every day') : tr('Every {n} days', { n: every ?? it.every }), ...(book ? [tr('Then book with your salon')] : [])] });
       } else if (a.type === 'infofast') {
         const h = [2, 4].includes(Number(a.hours)) ? Number(a.hours) : 0;
         out.push({ kind: 'infofast', title: tr('Information fast'), where: tr('Mind'), data: { hours: h }, lines: [h ? tr('For {n} hours', { n: h }) : tr('Until tomorrow morning')] });

@@ -20,7 +20,7 @@ export const airTone = (a: AirReading) => (a.aqi <= 100 ? '#7FA86F' : a.aqi <= 2
 
 const HOUR = 3600_000;
 
-async function where(): Promise<{ lat: number; lon: number; place?: string } | null> {
+export async function where(): Promise<{ lat: number; lon: number; place?: string } | null> {
   if (Platform.OS === 'web') {
     if (typeof navigator === 'undefined' || !navigator.geolocation) return null;
     return new Promise(res => navigator.geolocation.getCurrentPosition(

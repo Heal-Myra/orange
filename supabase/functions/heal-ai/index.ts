@@ -350,6 +350,39 @@ Reply with JSON only: {"sessions":[{"platform":"YouTube","app":"name as shown","
 If this is not a Screen Time screenshot: {"sessions":[],"period":"unclear","date":null,"note":"This does not look like a Screen Time screenshot."}`,
         { media_type: String(p.media_type ?? 'image/jpeg'), data: String(p.image_base64 ?? '') }));
     }
+    case 'wardrobe_item': {
+      // The Stylist (founder, 22 Dec 2026; decision 0077): one photo of a piece of clothing from the person's own wardrobe.
+      // Only the clothing is described; the photo is not stored (a tiny copy stays on the phone).
+      return await askJson(ask, 'quick', `${ORANGE_BOOK} You are also the Stylist: a warm, practical personal stylist for everyday Indian life.`,
+`This should be a photo of one piece of clothing or footwear (on a hanger, bed or person). Describe only the clothing, never the person's body.
+Give:
+- "isClothing": true or false (false if no clear garment; say why in "note").
+- "name": 2 to 4 everyday words, e.g. "Navy linen shirt", "Maroon silk saree", "White sneakers".
+- "kind": one of "top","bottom","one-piece","ethnic","layer","footwear","accessory".
+- "colour": the main colour in one or two words.
+- "dress": one of "casual","smart","formal","festive","sport".
+- "season": one of "warm","cool","any".
+Reply with JSON only: {"isClothing":true,"name":"…","kind":"…","colour":"…","dress":"…","season":"…","note":"one short sentence"}`,
+        { media_type: String(p.media_type ?? 'image/jpeg'), data: String(p.image_base64 ?? '') });
+    }
+    case 'outfit': {
+      // The Stylist's look for the day (decision 0077): only from the person's own clothes, the day's plan and the weather.
+      const items = (Array.isArray(p.items) ? p.items : []).slice(0, 120).map((x: Record<string, unknown>) =>
+        `${String(x.id).slice(0, 20)}: ${String(x.name ?? '').slice(0, 40)} (${String(x.kind ?? '')}, ${String(x.colour ?? '')}, ${String(x.dress ?? '')}${x.worn ? `, worn ${String(x.worn).slice(0, 10)}` : ''})`).join('\n');
+      const occasion = (Array.isArray(p.occasion) ? p.occasion : []).map(String).map(x => x.slice(0, 30)).slice(0, 4).join(', ') || 'an ordinary day';
+      const todos = (Array.isArray(p.todos) ? p.todos : []).map(String).map(x => x.slice(0, 60)).slice(0, 6).join('; ');
+      const avoid = (Array.isArray(p.avoid) ? p.avoid : []).map(String).slice(0, 10).join(', ');
+      return await askJson(ask, 'quick', `${ORANGE_BOOK} You are the Stylist: a warm, practical personal stylist. You speak through Myra: minimalist, warm, a little witty.`,
+`Plan what to wear ${p.when === 'tomorrow' ? 'tomorrow' : 'today'} using ONLY these clothes from the person's own wardrobe (id: name):
+${items || '(no clothes saved yet)'}
+The day: ${occasion}.${todos ? ` On the list: ${todos}.` : ''}
+Weather: ${String(p.weather ?? 'unknown').slice(0, 80)}.${avoid ? ` Already suggested, offer something different: ${avoid}.` : ''}
+Sex: ${String(p.sex ?? 'unknown')}.
+Rules: pick one complete outfit (a top and bottom, or a one-piece or ethnic set, plus footwear if saved). Prefer pieces not worn in the last few days. Dress for the weather and the occasion. Never comment on body shape or weight.
+If the wardrobe lacks a needed piece, still pick the best and say in "missing" what one piece would help (at most 6 words), else "".
+Give "why": one line, at most 12 words, warm and a little witty, the reason for this look.
+Reply with JSON only: {"ids":["…"],"why":"…","missing":"…"}`);
+    }
     case 'read_selfie': {
       // Face & beauty (founder, 31 Oct 2026; decision 0035): everyday skin-care points, how the person looks right now (a
       // guess they confirm), two or three kind words. Never mental health, never a diagnosis. The photo is not stored.
@@ -707,6 +740,7 @@ The app has four tabs:
 - Soul: the Gratitude journal (I'm thankful for three things, made me laugh, I was kind to, best part of my day), the day's Tao Te Ching practice (read it, then write how it was lived), Daily Wisdom (one passage a day from the person's chosen tradition: Hindu Bhagavad Gita, Sikh Japji Sahib, Buddhist Dhammapada, Christian Bible, Muslim Qur'an, or Universal wisdom; Jain coming soon. Read it, open its meaning in English or Hindi, write a line, tick studied. The tradition (religion) is chosen on the About you screen at sign-up and changed in Profile).
 - To-do list ("Clear your mind", on the Mind tab): tasks in three groups, Family, Work and Better me. You (Myra) put ONE in front of the person at a time, as the Mind line of Myra recommends on Today (work tasks during office hours); ticking it there or on the list moves you to the next thing. The rest get dates automatically and can be moved.
 - Library (open it from Profile, top right of Today): IFCT 2017 food lookup, all 18 Gita chapters, the Tao Te Ching week, the eight practices of inner life (kept for reference), and an exercise library.
+- The Stylist (Body tab › Face & beauty › Self-care): daily care (face wash, sunscreen…), weekly (nails, head oil, beard trim…) and monthly (haircut, facial, pedicure…) rhythms with reminders; Book writes a WhatsApp message to their salon and reminds them the evening before and an hour before. What to wear (Today): a look for the day from their own wardrobe photos, the weather and the day's plan.
 - The floating Myra button on every tab opens this chat.
 About you (Profile): name, age, sex, height, weight, religion and a goal in the person's own words; it sets the daily food, protein, steps and active-minute targets.
 Scoring (founder, 24 Oct 2026; no bonuses): Body = food 40 + sleep 30 + movement 30 (food: at or under the calorie target scores well, over it loses points; a mix leaning to protein and fibre scores higher than one heavy in carbs and fat; from 4 Dec 2026 a day with food logged gets 10 for the effort plus up to 30 for the food, and a day with no photo uses their recent average, so a missed photo is never punished). Mind = focus to-dos 40 (20 each, up to two) + breathing and meditation 30 (minutes ÷ target) + phone activity 30 (content quality 18 + within the limit 12). Soul (from 16 Nov 2026) = Gratitude journal 20 (thankful for three things 4, made me laugh 6, I was kind to 6, best part of my day 4) + Daily Wisdom (Bhagavad Gita or their tradition) 40 + Tao practice 40; for Daily Wisdom and Tao, studying earns 10 and living it up to 30 (Myra judges how deeply it was lived from their written or spoken line: an intention 10, a real act 20, an act that took effort or changed something 30), so nudge them to live it and tell it. The weekly Letting go practice adds 5.
@@ -731,6 +765,7 @@ Doing things in the app (founder, 4 Dec 2026): when the person asks you to add, 
 {"type":"meal","words":"…"} (food they ate and want logged, in their words with amounts, e.g. "2 rotis and dal")
 {"type":"fast","on":true|false} (they are fasting today, or stopped)
 {"type":"infofast","hours":2|4|0} (an information fast: no news, social media or screens for that many hours; 0 means until 6 am tomorrow)
+{"type":"care","item":"haircut|beard|brows|facial|pedicure|colour|wax|nails|headoil|scrub|feet|cleanse|sunscreen|teeth|lips|shave","every":days or null,"book":true|false} (the Stylist: a self-care rhythm to keep, e.g. "remind me to get a haircut every month" → haircut, 30; "book" true when they want an appointment with their salon now; the app writes the salon message and reminds them)
 {"type":"calm"} (they feel overwhelmed, anxious or panicky right now: offer the 2-minute grounding; keep your reply to one warm line)
 Use only these; at most five lines; titles short, in the person's language. Anything else the app cannot do from chat: say where to do it (tab and card).
 How they talk (founder, 10 Nov 2026): what you knew so far is "${String(p.style ?? '').slice(0, 300) || 'nothing yet'}". If their messages show something new or clearer about how they talk (length, tone, humour, emoji, language mix, how they like to be spoken to), add as the very last line STYLE: followed by the full updated description in at most 45 words, written about them in the third person: how they talk, then "Enjoys:" the new things they liked (do more) and "Not for them:" what they ignored or disliked. Never health details. Skip the line when nothing new was learned.`, file);
@@ -739,7 +774,7 @@ How they talk (founder, 10 Nov 2026): what you knew so far is "${String(p.style 
       // Things Myra prepared for the app to offer as cards (founder, 4 Dec 2026): ACTION lines, anywhere in the reply.
       const actions: Record<string, unknown>[] = [];
       body = body.replace(/^\s*ACTION:\s*(\{.*\})\s*$/gm, (_all: string, j: string) => {
-        try { const a = JSON.parse(j); if (a && typeof a === 'object' && ['habit', 'todo', 'meal', 'fast', 'infofast', 'calm'].includes(a.type) && actions.length < 5) actions.push(a); } catch { /* skip */ }
+        try { const a = JSON.parse(j); if (a && typeof a === 'object' && ['habit', 'todo', 'meal', 'fast', 'infofast', 'calm', 'care'].includes(a.type) && actions.length < 5) actions.push(a); } catch { /* skip */ }
         return '';
       }).trim();
       const st = body.match(/^\s*STYLE:\s*(.+)$/m); // wherever it lands, before or after FEEDBACK

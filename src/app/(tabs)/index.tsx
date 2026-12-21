@@ -1,6 +1,7 @@
 // Today: the well-being circle (the average of Body, Mind and Soul, out of 100) and today's guidance.
 // The detail of each pillar lives on its own tab; tap a section of the circle to open it.
 
+import { WhatToWear } from '../../components/WhatToWear';
 import { Text, View } from 'react-native';
 import { useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -65,6 +66,9 @@ export default function Today() {
       {date === todayISO() ? <YourDay /> : null}
 
       <MyraCard />
+
+      {/* The Stylist (decision 0077): what to wear today, from your own wardrobe; folded. */}
+      {date === todayISO() ? <WhatToWear /> : null}
 
       {/* Spaces (founder, 10 Nov 2026): Saturday and Sunday a home space, Friday the office desk. */}
       {date === todayISO() ? <SpacesNudge /> : null}

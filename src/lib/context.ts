@@ -13,6 +13,7 @@ import { countGratitude, mealTotals, wellBeing } from './scoring';
 import { habitsToday } from './habits';
 import { feelingLine } from './feeling';
 import { faceLine, latestReading } from './face';
+import { careRows } from './selfcare';
 import { airLine } from './air';
 import { todaysLength } from './meditationPlan';
 import { TAO_FOR_AI, taoForDate } from './tao';
@@ -44,6 +45,11 @@ export function buildContext(day: DayLog, days: Record<string, DayLog>, date: st
     airLine(day.air),
     (() => { const y = days[shiftISO(date, -1)]; const f = day.infoFast && !day.infoFast.ended && Date.parse(day.infoFast.until) > Date.now() ? { until: new Date(day.infoFast.until).toTimeString().slice(0, 5) } : null; return feelingsLine(y ? feelingMix(y.media ?? [], y.watched ?? []) : null, f); })(),
     (() => { const r = latestReading(days, date); return r ? faceLine(r.face, r.date === date ? 'today' : r.date) : ''; })(),
+    // The Stylist (decision 0077): self-care rhythms and bookings.
+    (() => { const rows = careRows(profile.selfCare, date, day.careDone ?? []); if (!rows.length) return 'Self-care (the Stylist): not set up yet.';
+      const daily = rows.filter(r => r.item.rhythm === 'daily');
+      const other = rows.filter(r => r.item.rhythm !== 'daily').map(r => `${r.item.name} every ${r.every} days, ${r.booking ? `booked ${r.booking.at.slice(0, 16).replace('T', ' ')}` : r.set.last ? `last ${r.set.last}, due ${r.dueOn}` : 'last date unknown'}`);
+      return `Self-care (the Stylist): daily ${daily.filter(r => r.doneToday).map(r => r.item.name).join(', ') || 'none'} done of ${daily.map(r => r.item.name).join(', ') || 'none'}; ${other.join('; ')}.${profile.selfCare?.salon?.name ? ` Salon: ${profile.selfCare.salon.name}.` : ''}`; })(),
     `Fasting today: ${day.fasting ? 'yes (declared fast: water, black tea, black coffee)' : 'no'}.`,
     (() => { const h0 = date >= FAST_FROM ? fastHabit(profile.me) : null; const h = h0 && saidFast(day, h0) ? h0 : null; if (!h) return ''; /* only a fast the person ticked (11 Nov 2026) */ const f = fastHoursOf(day, h); return `Fasts by choice: ${h.hours} hours (last meal usually ${h.lastMeal}). ${f.ongoing ? `Now ${Math.round(f.hours * 10) / 10} h into the fast; do not suggest food before ${h.hours} h.` : `Today's fast: ${Math.round(f.hours * 10) / 10} h.`}`; })(),
     `Food: ${day.meals.map(m => m.name).join(', ') || 'nothing logged'}; totals ${Math.round(t.kcal)} kcal, protein ${Math.round(t.p)} g, carbs ${Math.round(t.c)} g, fat ${Math.round(t.f)} g, fibre ${Math.round(t.fib)} g (target ${fibreTarget(profile.kcal)} g).`,

@@ -1,5 +1,12 @@
 # Changelog
 
+## 22 Dec 2026 — The Stylist: self-care, salon booking and what to wear (decision 0077)
+- Body › Face & beauty › Self-care (folded): what needs attention every day, every week or two, and every month, each with a tick; set your own gap (e.g. haircut every 30 days).
+- Book: the Stylist picks a time near the due day, writes the WhatsApp message to your salon, or you call; tap Booked once they agree.
+- Reminders: 9 am on the day an item is due, 7 pm the evening before a booking and an hour before.
+- Today › What to wear (folded): pick what the day holds; the Stylist plans a look only from your own clothes, the weather and what you wore this week. Clothes are added by photo and stay on the phone.
+- Myra can set up a self-care rhythm or start a booking from chat ("remind me to get a haircut every month").
+
 ## 22 Dec 2026 — Morning loosen-up, someone new this week, no Yoga Nidra at 4 am (decision 0076)
 - Body › Movement: "Morning loosen-up", 10 minutes of guided joint movements from neck to toes, every round counted by Myra; +2 to Movement.
 - Gratitude journal: "Someone new this week", say hello to one new person; +3 to Soul.
