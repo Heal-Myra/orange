@@ -9,6 +9,7 @@ import { applyJournal, pending } from '../lib/neosapien';
 import { NS_GREEN } from './FromYourDay';
 import { EntryHead, PASTEL, RingTop, pts } from './Rings';
 import { MyraLine } from './MyraLine';
+import { NewPerson } from './NewPerson';
 import { useHeal } from '../lib/store';
 import { colors } from '../theme';
 import { Card, Heading, Note, Score, s, useKeepVisible } from './ui';
@@ -112,6 +113,7 @@ export function GratitudeJournal() {
       <View style={soft}>{box(day.love?.kindTo ?? '', t => update(d => { d.love = { ...(d.love ?? {}), kindTo: t }; }), tr('Someone, and how'), 'kind', 2)}</View>
 
       {hint('kind', !kindOk)}
+      <NewPerson />
 
       <EntryHead color={RING.best} title={tr('Best part of my day')} points={pts(jp.of.best, soulWeights(date).journal)} />
       <View style={soft}>{box(so.best ?? '', t => update(d => { d.soul = { ...d.soul, best: t }; }), tr('Write here'), 'best', 2)}</View>

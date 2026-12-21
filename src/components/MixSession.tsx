@@ -135,7 +135,7 @@ export function MixSession({ minutes, gLang, set, setName, kind }: { minutes: nu
       ) : (
         <>
           <View style={{ alignItems: 'center', gap: 4 }}>
-            <Text style={{ color: C.muted, fontSize: 14, letterSpacing: 1 }}>{now ? tr(MIX_NAMES[now.part]).toUpperCase() : ''}</Text>
+            <Text style={{ color: C.muted, fontSize: 14, letterSpacing: 1 }}>{now ? (now.title ? say(now.title) : tr(MIX_NAMES[now.part])).toUpperCase() : ''}</Text>
             <Text style={{ color: C.muted, fontSize: 13, fontVariant: ['tabular-nums'] }}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</Text>
           </View>
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>

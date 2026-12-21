@@ -38,11 +38,11 @@ export function loosenScript(): { events: MixEvent[]; total: number; lines: stri
   add({ part: 'arrive', say: ARRIVE, show: 'Stand tall' }, speakSecs(ARRIVE));
   add({ part: 'arrive', say: OVERVIEW, show: 'Neck to toes · 10 minutes' }, speakSecs(OVERVIEW));
   MOVES.forEach((m, i) => {
-    add({ part: 'joints', chime: i > 0, say: m.how, show: m.title }, speakSecs(m.how) + 1);
+    add({ part: 'joints', chime: i > 0, say: m.how, show: m.title, title: m.title }, speakSecs(m.how) + 1);
     for (let r = 0; r < m.reps; r++) {
       m.cues.forEach(c => {
         const voiced = m.voice !== false || r === 0;
-        add({ part: 'joints', say: voiced ? c : undefined, tick: !voiced, show: c, n: r + 1, of: m.reps }, m.secs);
+        add({ part: 'joints', say: voiced ? c : undefined, tick: !voiced, show: c, n: r + 1, of: m.reps, title: m.title }, m.secs);
       });
     }
   });

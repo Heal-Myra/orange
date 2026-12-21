@@ -17,6 +17,7 @@ export interface MixEvent {
   count?: number;                   // a slow phase of this many seconds: the screen counts 1, 2, 3… beside the word
   layers?: 'in' | 'out';            // show belly → chest → collarbones (in) or the reverse (out) through the phase
   n?: number; of?: number;          // quick breaths: breath n of `of` on screen
+  title?: string;                   // the heading above the timer (the loosen-up shows each movement's name)
 }
 
 /** Adds an event at the current time and moves the clock on by `secs`. */
