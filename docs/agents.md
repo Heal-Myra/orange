@@ -1,6 +1,6 @@
 # Myra and her team — first draft of the specialist agents
 
-Draft 4 · 15 Nov 2026 (masters speak when asked, like a Guru) · for the founder to review before building (decision 0052)
+Draft 5 · 22 Dec 2026 (the Stylist joins as the seventh master) · for the founder to review before building (decision 0052)
 
 Happy Orange is a team of AI agents. **Myra is the coordinator and the everyday voice.** Seven specialists work behind
 her. Each one owns one area: its data, its knowledge, its rules and its memory.
